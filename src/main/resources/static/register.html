@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | FitZone</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <div class="auth-wrapper">
+        <div class="auth-image" style="background-image: url('images/fitzone_programs_strength.png');">
+            <div
+                style="height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; padding: 40px; text-align: center;">
+                <h2 style="font-size: 3rem; color: #fff; text-shadow: 0 0 20px rgba(0,0,0,0.8);">START YOUR <br><span
+                        style="color: var(--secondary-color);">FITNESS JOURNEY</span></h2>
+            </div>
+        </div>
+        <div class="auth-form-container">
+            <div class="logo" style="margin-bottom: 40px;">Fit<span>Zone</span></div>
+            <h2 style="margin-bottom: 10px;">Create Account</h2>
+            <p style="color: var(--text-gray); margin-bottom: 30px;">Join the FitZone community today.</p>
+
+            <form id="register-form">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="reg-name" placeholder="John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="reg-email" placeholder="name@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="reg-password" placeholder="••••••••" required>
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" id="reg-confirm" placeholder="••••••••" required>
+                </div>
+                <div class="form-group">
+                    <label>I want to join as</label>
+                    <select id="reg-role">
+                        <option value="MEMBER">Member</option>
+                        <option value="TRAINER">Trainer</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-orange" style="width: 100%;">Create Account</button>
+            </form>
+
+            <p style="margin-top: 30px; text-align: center; color: var(--text-gray);">
+                Already have an account? <a href="login.html"
+                    style="color: var(--secondary-color); font-weight: 600;">Login</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+            const confirm = document.getElementById('reg-confirm').value;
+            const role = document.getElementById('reg-role').value;
+
+            if (password !== confirm) {
+                alert("Passwords do not match!");
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ fullName: name, email, password, role })
+                });
+
+                if (response.ok) {
+                    alert("Registration successful! Redirecting to login...");
+                    window.location.href = 'login.html';
+                } else {
+                    const text = await response.text();
+                    alert("Error: " + text);
+                }
+            } catch (err) {
+                alert("Server error. Please try again later.");
+            }
+        });
+    </script>
+
+</body>
+
+</html>

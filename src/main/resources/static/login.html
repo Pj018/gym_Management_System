@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | FitZone</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <div class="auth-wrapper">
+        <div class="auth-image">
+            <div
+                style="height: 100%; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; padding: 40px; text-align: center;">
+                <h2 style="font-size: 3rem; color: #fff; text-shadow: 0 0 20px rgba(0,0,0,0.8);">PUSH YOURSELF <br><span
+                        style="color: var(--primary-color);">BEYOND LIMITS</span></h2>
+            </div>
+        </div>
+        <div class="auth-form-container">
+            <div class="logo" style="margin-bottom: 40px;">Fit<span>Zone</span></div>
+            <h2 style="margin-bottom: 10px;">Welcome Back</h2>
+            <p style="color: var(--text-gray); margin-bottom: 30px;">Enter your credentials to access your dashboard.
+            </p>
+
+            <form action="/api/auth/login" method="POST">
+                <!-- No role selector needed for login as email identifies user, 
+                     but we'll keep it for UI if you want to store it in localstorage on success -->
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" name="username" placeholder="name@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" placeholder="••••••••" required>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 30px; font-size: 0.9rem;">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" style="width: auto;"> Remember me
+                    </label>
+                    <a href="forgot-password.html" style="color: var(--primary-color);">Forgot Password?</a>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Login to FitZone</button>
+            </form>
+
+            <p style="margin-top: 30px; text-align: center; color: var(--text-gray);">
+                Don't have an account? <a href="register.html"
+                    style="color: var(--primary-color); font-weight: 600;">Sign Up</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Simple logic to store role for demonstration in dashboard.html
+        document.querySelector('form').addEventListener('submit', (e) => {
+            const role = document.getElementById('role-selector').value;
+            localStorage.setItem('fitzone_role', role);
+        });
+    </script>
+</body>
+
+</html>

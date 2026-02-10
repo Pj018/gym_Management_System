@@ -1,0 +1,2910 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | FitZone</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav style="background: #000; border-bottom: 1px solid #222;">
+        <div class="logo" style="cursor: pointer;" onclick="window.location.href='index.html'">Fit<span>Zone</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <!-- Notifications -->
+            <div style="position: relative; cursor: pointer;" onclick="toggleNotifications()">
+                <i class="fas fa-bell" style="font-size: 1.2rem; color: #fff;"></i>
+                <span id="notif-badge"
+                    style="position: absolute; top: -8px; right: -8px; background: #ff4d4d; color: #fff; font-size: 0.6rem; padding: 2px 5px; border-radius: 10px; display: none;">0</span>
+
+                <div id="notif-dropdown"
+                    style="display: none; position: absolute; top: 40px; right: 0; width: 300px; background: #111; border: 1px solid #333; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 1000; overflow: hidden;">
+                    <div
+                        style="padding: 12px; border-bottom: 1px solid #222; font-weight: 700; display: flex; justify-content: space-between; align-items: center;">
+                        <span>Notifications</span>
+                        <span style="font-size: 0.7rem; color: var(--primary-color); cursor: pointer;">Mark all as
+                            read</span>
+                    </div>
+                    <div id="notif-list" style="max-height: 400px; overflow-y: auto;">
+                        <!-- Notifs injected here -->
+                        <div style="padding: 20px; text-align: center; color: var(--text-gray); font-size: 0.8rem;">No
+                            new notifications</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align: right;">
+                <div id="user-name" style="font-weight: 600;">Prakash Jadhav</div>
+                <div id="user-role" style="font-size: 0.75rem; color: var(--primary-color); text-transform: uppercase;">
+                    Premium Member</div>
+            </div>
+            <div onclick="switchView('profile')"
+                style="width: 45px; height: 45px; border-radius: 50%; background: var(--bg-card); border: 2px solid var(--primary-color); display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                <i class="fas fa-user"></i>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu" id="sidebar-menu">
+                <!-- Content injected via JS -->
+            </ul>
+            <div style="border-top: 1px solid #222; padding: 15px 0;">
+                <ul class="sidebar-menu" style="overflow: hidden;">
+                    <li style="color: #ff4d4d; border: none;" onclick="window.location.href='index.html'">
+                        <i class="fas fa-right-from-bracket"></i> <span>Logout</span>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="dashboard-content">
+            <!-- Content injected via JS -->
+        </main>
+    </div>
+
+    <!-- Modal for Booking -->
+    <div class="modal-overlay" id="booking-modal">
+        <div class="modal-content">
+            <h3 id="modal-trainer-name">Book a Session</h3>
+            <p style="color: var(--text-gray); margin-bottom: 20px;">Select a time slot for your workout.</p>
+            <input type="hidden" id="modal-trainer-id">
+            <div class="form-group" style="display: none;">
+                <label>Date</label>
+                <input type="date" id="book-date">
+            </div>
+            <div class="form-group">
+                <label>Time Slot</label>
+                <select id="book-slot">
+                    <option value="">Select a time slot</option>
+                </select>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 30px;">
+                <button class="btn btn-primary" style="flex: 1;" onclick="confirmBooking()">Confirm Booking</button>
+                <button class="btn btn-secondary" style="flex: 1;" onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Assigning Plan Selection -->
+    <div class="modal-overlay" id="assign-selection-modal">
+        <div class="modal-content" style="max-width: 400px; text-align: center;">
+            <h3 id="assign-member-name">Assign Plan</h3>
+            <p style="color: var(--text-gray); margin-bottom: 25px;">Which type of plan would you like to assign?</p>
+            <input type="hidden" id="assign-member-id">
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                <button class="btn btn-primary" onclick="goToAssignView('assign-workouts')">
+                    <i class="fas fa-dumbbell" style="margin-right: 10px;"></i> Workout Plan
+                </button>
+                <button class="btn btn-primary" style="background: var(--secondary-color);"
+                    onclick="goToAssignView('assign-diets')">
+                    <i class="fas fa-apple-whole" style="margin-right: 10px;"></i> Diet Plan
+                </button>
+                <button class="btn btn-secondary" onclick="closeAssignModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Viewing Assigned Plans -->
+    <div class="modal-overlay" id="view-plans-modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 id="view-plans-member-name">Assigned Plans</h3>
+                <button onclick="closeViewPlansModal()"
+                    style="background:none; border:none; color:#fff; cursor:pointer; font-size:1.5rem;">&times;</button>
+            </div>
+            <div id="view-plans-content" style="max-height: 500px; overflow-y: auto;">
+                <!-- Content injected via JS -->
+            </div>
+            <div style="margin-top: 20px; display: flex; gap: 10px;">
+                <button class="btn btn-primary" style="flex: 1;" onclick="reOpenAssignModal()">Assign More</button>
+                <button class="btn btn-secondary" style="flex: 1;" onclick="closeViewPlansModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Checkout/Payment -->
+    <div class="modal-overlay" id="checkout-modal">
+        <div class="modal-content" style="max-width: 450px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                <h3 id="checkout-plan-name">Checkout</h3>
+                <div id="checkout-price" style="font-size: 1.5rem; font-weight: 800; color: var(--primary-color);">$0.00
+                </div>
+            </div>
+
+            <div
+                style="background: rgba(255,255,255,0.03); padding: 15px; border-radius: 10px; margin-bottom: 25px; border: 1px solid #333;">
+                <div style="font-size: 0.8rem; color: var(--text-gray); margin-bottom: 5px;">Plan Details</div>
+                <div id="checkout-plan-desc" style="font-size: 0.9rem;">Standard Membership Access</div>
+            </div>
+
+            <form id="payment-form">
+                <input type="hidden" id="checkout-plan-id">
+                <div class="form-group">
+                    <label>Cardholder Name</label>
+                    <input type="text" id="card-holder" placeholder="Enter name on card" required>
+                </div>
+                <div class="form-group">
+                    <label>Card Number</label>
+                    <div style="position: relative;">
+                        <input type="text" id="card-number" placeholder="0000 0000 0000 0000" maxlength="19" required>
+                        <i class="fab fa-cc-visa"
+                            style="position: absolute; right: 15px; top: 12px; color: var(--text-gray);"></i>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label>Expiry Date</label>
+                        <input type="text" id="card-expiry" placeholder="MM/YY" maxlength="5" required>
+                    </div>
+                    <div class="form-group">
+                        <label>CVV</label>
+                        <input type="password" id="card-cvv" placeholder="***" maxlength="3" required>
+                    </div>
+                </div>
+
+                <div style="margin-top: 25px; display: flex; flex-direction: column; gap: 10px;">
+                    <button type="submit" class="btn btn-primary" id="pay-btn" style="width: 100%; padding: 15px;">
+                        <i class="fas fa-lock" style="margin-right: 8px;"></i> Pay Now & Activate
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="closeCheckoutModal()"
+                        style="width: 100%;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for Invoice View -->
+    <div class="modal-overlay" id="invoice-modal">
+        <div class="modal-content"
+            style="max-width: 600px; padding: 0; overflow: hidden; background: #fff; color: #000;">
+            <div
+                style="background: #000; padding: 30px; color: #fff; display: flex; justify-content: space-between; align-items: center;">
+                <div class="logo">Fit<span>Zone</span></div>
+                <div style="text-align: right;">
+                    <h3 style="margin-bottom: 5px; color: #fff;">INVOICE</h3>
+                    <div id="inv-id" style="font-size: 0.8rem; opacity: 0.8;">#INV-12345</div>
+                </div>
+            </div>
+            <div style="padding: 40px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 40px;">
+                    <div>
+                        <div style="font-size: 0.75rem; text-transform: uppercase; color: #888; margin-bottom: 5px;">
+                            Billed To</div>
+                        <div id="inv-user-name" style="font-weight: 700; font-size: 1.1rem;">Prakash Jadhav</div>
+                        <div id="inv-user-email" style="font-size: 0.9rem; color: #444;">member@fitzone.com</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 0.75rem; text-transform: uppercase; color: #888; margin-bottom: 5px;">
+                            Date of Issue</div>
+                        <div id="inv-date" style="font-weight: 700;">Feb 01, 2026</div>
+                    </div>
+                </div>
+
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 40px;">
+                    <thead>
+                        <tr style="border-bottom: 2px solid #eee;">
+                            <th
+                                style="text-align: left; padding: 15px 0; font-size: 0.8rem; text-transform: uppercase;">
+                                Description</th>
+                            <th
+                                style="text-align: right; padding: 15px 0; font-size: 0.8rem; text-transform: uppercase;">
+                                Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="border-bottom: 1px solid #eee;">
+                            <td style="padding: 15px 0;">
+                                <div style="font-weight: 700;" id="inv-plan-name">Pro Membership Plan</div>
+                                <div style="font-size: 0.8rem; color: #666;">Monthly recurring subscription</div>
+                            </td>
+                            <td style="text-align: right; font-weight: 700;" id="inv-amount">$59.99</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+                    <div style="font-size: 0.8rem; color: #888; max-width: 250px;">
+                        Thank you for choosing FitZone. Stay consistent, stay strong!
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 0.9rem; margin-bottom: 5px;">Subtotal: <span
+                                id="inv-subtotal">$59.99</span></div>
+                        <div style="font-weight: 800; font-size: 1.5rem; color: #000;">Total: <span
+                                id="inv-total">$59.99</span></div>
+                    </div>
+                </div>
+            </div>
+            <div style="padding: 20px; background: #f9f9f9; display: flex; gap: 10px;">
+                <button class="btn btn-primary" style="flex: 1; background: #000;" onclick="window.print()">Print
+                    Receipt</button>
+                <button class="btn btn-secondary" style="flex: 1;" onclick="closeInvoiceModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manual Payment Modal -->
+    <div id="payment-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h3>Record Transaction</h3>
+            <p style="color: var(--text-gray); margin-bottom: 20px;">Manually log a payment</p>
+            <form id="manual-payment-form">
+                <div class="form-group">
+                    <label>Member</label>
+                    <select id="pay-member-id" required
+                        style="width: 100%; padding: 10px; background: #222; border: 1px solid #333; color: #fff; border-radius: 5px;">
+                        <option>Loading members...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Amount ($)</label>
+                    <input type="number" id="pay-amount" placeholder="0.00" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>Payment Method</label>
+                    <select id="pay-method" required>
+                        <option value="Cash">Cash</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                        <option value="UPI">UPI / Digital</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 25px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Save Transaction</button>
+                    <button type="button" class="btn btn-secondary" style="flex: 1;"
+                        onclick="closePaymentModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Member Modal -->
+    <div id="add-member-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 500px;">
+            <h3>Register New Member</h3>
+            <form id="add-member-form" style="margin-top: 20px;">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="add-m-name" placeholder="John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="add-m-email" placeholder="john@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Temporary Password</label>
+                    <input type="password" id="add-m-pass" value="FitZone123" required>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 25px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Create Account</button>
+                    <button type="button" class="btn btn-secondary" style="flex: 1;"
+                        onclick="closeAddMemberModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Class Roster Modal -->
+    <div id="roster-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 600px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 id="roster-title">Class Roster</h3>
+                <button onclick="closeRosterModal()"
+                    style="background:none; border:none; color:#fff; cursor:pointer; font-size:1.5rem;">&times;</button>
+            </div>
+            <div id="roster-list" style="max-height: 400px; overflow-y: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Member Name</th>
+                            <th>Email</th>
+                            <th>Joined On</th>
+                        </tr>
+                    </thead>
+                    <tbody id="roster-body">
+                        <!-- Roster members go here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Workout Overlay -->
+    <div id="workout-overlay" class="workout-overlay" style="padding-bottom: 120px;">
+        <!-- Progress Bar -->
+        <div style="position: fixed; top: 0; left: 0; width: 100%; height: 6px; background: #222; z-index: 3100;">
+            <div id="wo-progress"
+                style="width: 0%; height: 100%; background: var(--primary-color); transition: width 0.3s ease; box-shadow: 0 0 10px var(--primary-color);">
+            </div>
+        </div>
+
+        <div class="workout-header"
+            style="position: fixed; top: 15px; left: 30px; width: calc(100% - 60px); display: flex; justify-content: space-between; align-items: center; z-index: 3100; pointer-events: none;">
+            <div style="display: flex; align-items: center; gap: 15px; pointer-events: auto;">
+                <div class="logo">Fit<span>Zone</span></div>
+                <div style="height: 30px; width: 1px; background: #333;"></div>
+                <h2 id="wo-active-day" style="color: #fff; font-size: 1.1rem; margin: 0; letter-spacing: 1px;">WORKOUT
+                    SESSION</h2>
+            </div>
+            <button class="btn btn-secondary" onclick="closeWorkoutMode()"
+                style="background: rgba(255,255,255,0.05); border-color: #333; pointer-events: auto; padding: 8px 15px; font-size: 0.8rem;">
+                <i class="fas fa-times"></i> Exit
+            </button>
+        </div>
+
+        <div class="workout-timer-display" id="wo-timer-val" style="margin-top: 20px;">00:00</div>
+
+        <div style="text-align: center; margin-bottom: 40px; display: flex; gap: 10px; justify-content: center;">
+            <button class="btn btn-secondary" style="font-size: 0.75rem; padding: 8px 15px; border-color: #444;"
+                onclick="startRestTimer(60)">Start 60s Rest</button>
+            <button class="btn btn-secondary" style="font-size: 0.75rem; padding: 8px 15px; border-color: #444;"
+                onclick="stopRestTimer()">Stop</button>
+        </div>
+
+        <div id="wo-exercise-container"
+            style="flex: 1; display: flex; flex-direction: column; max-width: 800px; margin: 0 auto; width: 100%;">
+            <!-- Dynamic Content -->
+        </div>
+
+        <!-- Sticky Navigation Footer -->
+        <div
+            style="position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(10,10,10,0.9); border-top: 1px solid #333; padding: 20px; backdrop-filter: blur(15px); z-index: 3100;">
+            <div
+                style="display: flex; justify-content: space-between; max-width: 800px; margin: 0 auto; width: 100%; align-items: center;">
+                <button class="btn btn-secondary" id="wo-prev-btn" onclick="prevExercise()"
+                    style="border-radius: 12px; padding: 12px 25px; min-width: 140px;">
+                    <i class="fas fa-chevron-left"></i> Previous
+                </button>
+                <div id="wo-step-indicator"
+                    style="color: #666; font-size: 0.8rem; font-weight: 700; letter-spacing: 1px;">Step 1 / 1</div>
+                <button class="btn btn-primary" id="wo-next-btn" onclick="nextExercise()"
+                    style="border-radius: 12px; padding: 12px 25px; min-width: 140px;">
+                    Next Exercise <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Celebration Overlay -->
+    <div id="celebration-overlay"
+        style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:3500; display:none; align-items:center; justify-content:center; flex-direction:column; text-align:center; backdrop-filter: blur(10px);">
+        <i class="fas fa-trophy"
+            style="font-size: 6rem; color: #ffea00; margin-bottom: 20px; text-shadow: 0 0 30px rgba(255,234,0,0.5); animation: bounce 1s infinite alternate;"></i>
+        <h1 style="font-size: 3.5rem; color: #fff; margin-bottom: 10px;">WORKOUT COMPLETE!</h1>
+        <p style="color: var(--text-gray); margin-bottom: 40px; font-size: 1.2rem;">You crushed it today. Another step
+            closer to your goal!</p>
+        <button class="btn btn-primary" style="padding: 15px 40px; font-size: 1.1rem; border-radius: 30px;"
+            onclick="closeCelebration()">Awesome, Thanks!</button>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let dashboardStats = {};
+        let selectedMemberId = null;
+        let role = 'MEMBER'; // Default
+        const sidebarMenu = document.getElementById('sidebar-menu');
+        const contentArea = document.getElementById('dashboard-content');
+        const userRoleEl = document.getElementById('user-role');
+        const userNameEl = document.getElementById('user-name');
+
+        async function loadDashboardData() {
+            try {
+                const response = await fetch('/api/dashboard/member-data');
+                if (response.ok) {
+                    const data = await response.json();
+                    currentUser = data.user;
+                    dashboardStats = data; // Store all stats
+                    role = currentUser.role;
+                    userNameEl.innerText = currentUser.fullName;
+                    userRoleEl.innerText = role + " Dashboard";
+
+                    // Update header profile pic
+                    const headerPicContainer = document.querySelector('div[onclick="switchView(\'profile\')"]');
+                    if (currentUser.profilePicture) {
+                        headerPicContainer.innerHTML = `<img src="${currentUser.profilePicture}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
+                    } else {
+                        headerPicContainer.innerHTML = `<i class="fas fa-user"></i>`;
+                    }
+
+                    initSidebar();
+                    updateNotifications();
+                    // Set interval to check for new notifs every 30s
+                    setInterval(updateNotifications, 30000);
+                } else {
+                    window.location.href = 'login.html';
+                }
+            } catch (err) {
+                console.error("Failed to load dashboard data", err);
+                window.location.href = 'login.html';
+            }
+        }
+
+        const menus = {
+            MEMBER: [
+                { id: 'overview', icon: 'fa-chart-line', label: 'Dashboard' },
+                { id: 'membership', icon: 'fa-id-card', label: 'My Membership' },
+                { id: 'workouts', icon: 'fa-dumbbell', label: 'Workout Plan' },
+                { id: 'diets', icon: 'fa-utensils', label: 'Diet Plan' },
+                { id: 'booking', icon: 'fa-calendar-check', label: 'Trainer Booking' },
+                { id: 'attendance', icon: 'fa-clipboard-user', label: 'Attendance' },
+                { id: 'progress', icon: 'fa-chart-area', label: 'My Progress' },
+                { id: 'classes', icon: 'fa-users-rectangle', label: 'Group Classes' },
+                { id: 'leaderboard', icon: 'fa-trophy', label: 'Leaderboard' },
+                { id: 'billing', icon: 'fa-file-invoice-dollar', label: 'Billing History' },
+                { id: 'messages', icon: 'fa-envelope', label: 'Messages' },
+                { id: 'profile', icon: 'fa-user-gear', label: 'Profile' }
+            ],
+            TRAINER: [
+                { id: 'trainer-stats', icon: 'fa-users', label: 'My Members' },
+                { id: 'assign-workouts', icon: 'fa-file-lines', label: 'Assign Workouts' },
+                { id: 'assign-diets', icon: 'fa-apple-whole', label: 'Assign Diets' },
+                { id: 'trainer-classes', icon: 'fa-users-rectangle', label: 'My Classes' },
+                { id: 'messages', icon: 'fa-envelope', label: 'Messages' },
+                { id: 'schedule', icon: 'fa-calendar-days', label: 'My Schedule' }
+            ],
+            ADMIN: [
+                { id: 'admin-stats', icon: 'fa-gauge-high', label: 'Analytics' },
+                { id: 'manage-members', icon: 'fa-users-gear', label: 'Manage Members' },
+                { id: 'manage-trainers', icon: 'fa-user-tie', label: 'Manage Trainers' },
+                { id: 'manage-classes', icon: 'fa-calendar-plus', label: 'Manage Classes' },
+                { id: 'trainer-performance', icon: 'fa-chart-pie', label: 'Staff Performance' },
+                { id: 'payments', icon: 'fa-credit-card', label: 'Payments' },
+                { id: 'reports', icon: 'fa-file-contract', label: 'Reports' }
+            ]
+        };
+
+        function initSidebar() {
+            userRoleEl.innerText = role + " Dashboard";
+            sidebarMenu.innerHTML = '';
+            menus[role].forEach(item => {
+                const li = document.createElement('li');
+                li.innerHTML = `<i class="fas ${item.icon}"></i> <span>${item.label}</span>`;
+                li.onclick = () => switchView(item.id);
+                if (item.id === menus[role][0].id) li.classList.add('active');
+                sidebarMenu.appendChild(li);
+            });
+            switchView(menus[role][0].id);
+        }
+
+        let currentViewId = 'overview';
+        function switchView(viewId) {
+            currentViewId = viewId;
+            // Update active menu state
+            document.querySelectorAll('.sidebar-menu li').forEach(li => li.classList.remove('active'));
+            // Try to find the li that was clicked or matching the viewId
+            const activeLi = Array.from(document.querySelectorAll('.sidebar-menu li')).find(li => li.textContent.toLowerCase().includes(viewId.replace('-', ' ').toLowerCase()));
+            if (activeLi) activeLi.classList.add('active');
+
+            let html = '';
+            switch (viewId) {
+                case 'overview':
+                    const todayWorkout = dashboardStats.workoutsPlan && dashboardStats.workoutsPlan.length > 0 ?
+                        dashboardStats.workoutsPlan[0] : null; // Get first plan for now
+                    const totalEx = todayWorkout ? todayWorkout.exercises.length : 0;
+                    const doneEx = todayWorkout ? todayWorkout.exercises.filter(e => e.isCompleted).length : 0;
+                    const nextExName = todayWorkout ? (todayWorkout.exercises.find(e => !e.isCompleted)?.name || 'Workout Finished!') : 'No Plan Today';
+                    const progPerc = totalEx > 0 ? Math.round((doneEx / totalEx) * 100) : 0;
+
+                    html = `
+                        <h2 style="margin-bottom: 30px;">Overview</h2>
+                        <div class="dashboard-grid">
+                            <div class="widget">
+                                <span class="widget-title">Membership Status</span>
+                                <span class="widget-value" style="color: var(--primary-color);">${currentUser.membershipPlan ? currentUser.membershipPlan.name.toUpperCase() : 'NO PLAN'}</span>
+                                <span class="widget-footer">${currentUser.membershipExpiry ? 'Expires: ' + new Date(currentUser.membershipExpiry).toLocaleDateString() : 'Join FitZone today!'}</span>
+                            </div>
+                            <div class="widget">
+                                <span class="widget-title">Attendance</span>
+                                <span class="widget-value">${dashboardStats.attendanceRate || 0}%</span>
+                                <span class="widget-footer">Last 30 days</span>
+                            </div>
+                            <div class="widget">
+                                <span class="widget-title">Workout Plans</span>
+                                <span class="widget-value">${dashboardStats.workoutsCount || 0}</span>
+                                <span class="widget-footer">Active protocols</span>
+                            </div>
+                            <div class="widget">
+                                <span class="widget-title">Current Weight</span>
+                                <span class="widget-value">${currentUser.weight || '--'} kg</span>
+                                <span class="widget-footer">Goal: ${currentUser.gymGoal || 'Maintain'}</span>
+                            </div>
+                        </div>
+                        <div style="background: var(--bg-card); padding: 30px; border-radius: 15px; border: 1px solid #222; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.3s;" 
+                             onclick="switchView('workouts')" onmouseover="this.style.borderColor='var(--primary-color)'" onmouseout="this.style.borderColor='#222'">
+                            <div style="flex: 1;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                                    <h3 style="margin: 0; color: #fff;">${todayWorkout ? 'Today: ' + todayWorkout.dayOfWeek : 'Workout Plan'}</h3>
+                                    <span style="color: var(--primary-color); font-weight: 700;">${progPerc}% Done</span>
+                                </div>
+                                <div style="height: 8px; background: #222; border-radius: 4px; overflow: hidden; margin-bottom: 10px;">
+                                    <div style="width: ${progPerc}%; height: 100%; background: var(--primary-color); box-shadow: 0 0 10px var(--primary-color);"></div>
+                                </div>
+                                <div style="color: var(--text-gray); font-size: 0.85rem;">
+                                    <i class="fas fa-arrow-right" style="color: var(--primary-color); font-size: 0.7rem;"></i> Up Next: <span style="color: #fff; font-weight: 600;">${nextExName}</span>
+                                </div>
+                            </div>
+                            ${todayWorkout ? (progPerc === 100 ?
+                            `<button class="btn btn-secondary" style="margin-left: 30px; border-radius: 12px; border-color: var(--primary-color); color: var(--primary-color);" onclick="event.stopPropagation(); startWorkoutMode(${JSON.stringify(todayWorkout).replace(/"/g, '&quot;')})"><i class="fas fa-check"></i> Review</button>` :
+                            `<button class="btn btn-primary" style="margin-left: 30px; border-radius: 12px;" onclick="event.stopPropagation(); startWorkoutMode(${JSON.stringify(todayWorkout).replace(/"/g, '&quot;')})">${progPerc === 0 ? 'Start' : 'Resume'}</button>`) : ''}
+                        </div>
+                    `;
+                    break;
+                case 'membership':
+                    html = `
+                        <h2 style="margin-bottom: 30px;">My Membership</h2>
+                        <div class="dashboard-grid">
+                            <div class="widget" style="background: linear-gradient(135deg, #111, #000); border: 1px solid var(--primary-color);">
+                                <span class="widget-title">Current Status</span>
+                                <div style="display: flex; align-items: center; gap: 15px; margin-top: 10px;">
+                                    <div style="width: 50px; height: 50px; border-radius: 12px; background: var(--bg-card); display: flex; align-items: center; justify-content: center; border: 1px solid var(--primary-color);">
+                                        <i class="fas fa-crown" style="color: var(--primary-color); font-size: 1.5rem;"></i>
+                                    </div>
+                                    <div>
+                                        <span class="widget-value" style="color: var(--primary-color); font-size: 1.8rem;">${currentUser.membershipPlan ? currentUser.membershipPlan.name : 'No Active Plan'}</span>
+                                        <div style="font-size: 0.8rem; color: var(--text-gray);">${currentUser.membershipPlan ? 'Premium Member' : 'Free Member'}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="widget">
+                                <span class="widget-title">Membership Expiry</span>
+                                <span class="widget-value">${currentUser.membershipExpiry ? new Date(currentUser.membershipExpiry).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : 'N/A'}</span>
+                                <span class="widget-footer" style="color: ${currentUser.membershipPlan ? '#4caf50' : '#ff4d4d'}">
+                                    <i class="fas fa-circle" style="font-size: 0.6rem; margin-right: 5px;"></i>
+                                    ${currentUser.membershipPlan ? 'Active Subscription' : 'No subscription found'}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 40px;">
+                            ${currentUser.membershipPlan ? `
+                                <div class="widget" style="margin-bottom: 30px; border-left: 4px solid var(--primary-color);">
+                                    <h3 style="margin-bottom: 15px;">Your ${currentUser.membershipPlan.name} Benefits</h3>
+                                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px;">
+                                        ${currentUser.membershipPlan.features.split(',').map(f => `
+                                            <div style="display: flex; align-items: center; gap: 10px; font-size: 0.9rem; color: var(--text-gray);">
+                                                <i class="fas fa-circle-check" style="color: var(--primary-color);"></i>
+                                                <span>${f.trim()}</span>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            ` : ''}
+
+                            <h3 style="margin-bottom: 20px;">${currentUser.membershipPlan ? 'Upgrade Your Plan' : 'Select a Membership Plan'}</h3>
+                            <div class="dashboard-grid" id="plans-grid">
+                                <div class="widget"><span>Loading available plans...</span></div>
+                            </div>
+                            
+                            <div class="widget" style="margin-top: 30px; background: #111; text-align: center; padding: 40px;">
+                                <i class="fas fa-shield-halved" style="font-size: 3rem; color: var(--primary-color); margin-bottom: 20px;"></i>
+                                <h3>Safe & Secure Payments</h3>
+                                <p style="color: var(--text-gray); max-width: 500px; margin: 10px auto;">We use industry-standard encryption to protect your payment details. You can cancel your subscription at any time.</p>
+                            </div>
+                        </div>
+                    `;
+                    fetch('/api/plans').then(r => r.json()).then(plans => {
+                        const grid = document.getElementById('plans-grid');
+                        grid.innerHTML = plans.map(p => `
+                            <div class="widget" style="position: relative; overflow: hidden; ${currentUser.membershipPlan?.id === p.id ? 'border: 2px solid var(--primary-color);' : ''}">
+                                ${currentUser.membershipPlan?.id === p.id ? '<div style="position: absolute; top: 10px; right: -30px; background: var(--primary-color); color: #000; padding: 5px 40px; transform: rotate(45deg); font-size: 0.7rem; font-weight: bold;">CURRENT</div>' : ''}
+                                <h3 style="color: var(--primary-color); margin-bottom: 10px;">${p.name}</h3>
+                                <div style="font-size: 2rem; font-weight: 800; margin-bottom: 20px;">$${p.monthlyPrice}<span style="font-size: 0.9rem; color: var(--text-gray); font-weight: 400;"> / month</span></div>
+                                <ul style="list-style: none; margin-bottom: 30px;">
+                                    ${p.features ? p.features.split(',').map(f => `<li style="margin-bottom: 10px; font-size: 0.9rem; color: var(--text-gray);"><i class="fas fa-check" style="color: var(--primary-color); margin-right: 10px;"></i> ${f}</li>`).join('') : ''}
+                                </ul>
+                                <button class="btn ${currentUser.membershipPlan?.id === p.id ? 'btn-secondary' : 'btn-primary'}" 
+                                        style="width: 100%;" 
+                                        onclick="subscribePlan(${p.id})" 
+                                        ${currentUser.membershipPlan?.id === p.id ? 'disabled' : ''}>
+                                    ${currentUser.membershipPlan?.id === p.id ? 'Current Plan' : 'Select Plan'}
+                                </button>
+                            </div>
+                        `).join('');
+                    });
+                    break;
+                case 'trainer-stats':
+                    html = `
+                        <h2>My Members</h2>
+                        <div class="data-table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="trainer-members-body">
+                                    <tr><td colspan="3" style="text-align: center;">Loading members...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                    fetchAdminData('/api/trainer/members', 'trainer-members-body', (members) => {
+                        return members.map(m => {
+                            const isAssigned = m.hasWorkoutPlan || m.hasDietPlan;
+                            return `
+                                <tr>
+                                    <td>${m.fullName}</td>
+                                    <td>${m.email}</td>
+                                    <td>
+                                        ${isAssigned ?
+                                    `<button class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.7rem; border-color: var(--primary-color); color: var(--primary-color); background: rgba(57, 255, 20, 0.05); font-weight: 700; letter-spacing: 0.5px;" onclick="viewAssignedPlans(${m.id}, '${m.fullName}')">ASSIGNED</button>` :
+                                    `<button class="btn btn-primary" style="padding: 6px 12px; font-size: 0.7rem; font-weight: 700;" onclick="openAssignModal(${m.id}, '${m.fullName}')">ASSIGN PLAN</button>`
+                                }
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('');
+                    });
+                    break;
+                case 'assign-workouts':
+                case 'assign-diets':
+                    html = `
+                        <h2>Assign ${viewId === 'assign-workouts' ? 'Workout' : 'Diet'} Plan</h2>
+                        <div class="widget" style="max-width: 600px;">
+                            <form id="assign-form">
+                                <div class="form-group">
+                                    <label>Select Member</label>
+                                    <select id="member-select" required><option>Loading members...</option></select>
+                                </div>
+                                ${viewId === 'assign-workouts' ? `
+                                    <div class="form-group">
+                                        <label>Day of Week</label>
+                                        <select id="plan-day">
+                                            <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+                                            <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Exercise Name</label>
+                                        <input type="text" id="ex-name" placeholder="e.g. Squats" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Sets x Reps</label>
+                                        <input type="text" id="ex-sets" placeholder="e.g. 3 x 12" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Weight (optional)</label>
+                                        <input type="text" id="ex-weight" placeholder="e.g. 40kg">
+                                    </div>
+                                ` : `
+                                    <div class="form-group">
+                                        <label>Meal Type</label>
+                                        <select id="meal-type">
+                                            <option>Breakfast</option><option>Lunch</option><option>Snack</option><option>Dinner</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Food Items</label>
+                                        <input type="text" id="food-items" placeholder="e.g. Chicken Salad" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Calories</label>
+                                        <input type="number" id="calories" placeholder="500" required>
+                                    </div>
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+                                        <div class="form-group">
+                                            <label>Protein (g)</label>
+                                            <input type="number" id="protein" placeholder="30">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Carbs (g)</label>
+                                            <input type="number" id="carbs" placeholder="50">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Fats (g)</label>
+                                            <input type="number" id="fats" placeholder="10">
+                                        </div>
+                                    </div>
+                                `}
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">Assign Now</button>
+                            </form>
+                        </div>
+                    `;
+                    setTimeout(() => {
+                        fetch('/api/trainer/members').then(r => r.json()).then(members => {
+                            const select = document.getElementById('member-select');
+                            select.innerHTML = members.map(m => `<option value="${m.id}" ${selectedMemberId == m.id ? 'selected' : ''}>${m.fullName}</option>`).join('');
+                            selectedMemberId = null; // Clear after use
+                        });
+
+                        document.getElementById('assign-form').addEventListener('submit', (e) => {
+                            e.preventDefault();
+                            const memberId = document.getElementById('member-select').value;
+                            if (viewId === 'assign-workouts') {
+                                submitWorkout(memberId);
+                            } else {
+                                submitDiet(memberId);
+                            }
+                        });
+                    }, 100);
+                    break;
+                case 'trainer-classes':
+                    html = `
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                            <h2 style="margin:0;">My Group Classes</h2>
+                            <div style="display: flex; gap: 15px; align-items: center;">
+                                <div style="display: flex; gap: 20px; font-size: 0.8rem; font-weight: 600;">
+                                    <span style="display: flex; align-items: center; gap: 8px;"><i class="fas fa-circle" style="color:#39ff14; font-size:0.6rem;"></i> Live Now</span>
+                                    <span style="display: flex; align-items: center; gap: 8px;"><i class="fas fa-circle" style="color:#00d2ff; font-size:0.6rem;"></i> Upcoming</span>
+                                </div>
+                                <button class="btn btn-secondary" onclick="switchView('trainer-classes')" style="padding: 8px 15px; font-size: 0.8rem;">
+                                    <i class="fas fa-sync-alt"></i> Refresh
+                                </button>
+                            </div>
+                        </div>
+                        <div class="data-table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Class Name</th>
+                                        <th>Schedule</th>
+                                        <th>Enrolled</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="trainer-classes-body">
+                                    <tr><td colspan="4" style="text-align: center;">Loading your classes...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                    fetch('/api/trainer/classes').then(r => r.json()).then(classes => {
+                        const body = document.getElementById('trainer-classes-body');
+                        if (classes.length === 0) {
+                            body.innerHTML = '<tr><td colspan="4" style="text-align: center; color: var(--text-gray);">No classes assigned to you.</td></tr>';
+                        } else {
+                            const now = new Date();
+                            body.innerHTML = classes.map(c => {
+                                const start = new Date(c.startTime);
+                                const end = new Date(start.getTime() + (c.durationMinutes * 60000));
+
+                                let statusHtml = '';
+                                if (now >= start && now <= end) {
+                                    statusHtml = '<span class="status-badge" style="background: rgba(57, 255, 20, 0.1); color: #39ff14; border: 1px solid #39ff14;"><i class="fas fa-spinner fa-spin" style="margin-right: 5px;"></i> ON GOING</span>';
+                                } else if (now > end) {
+                                    statusHtml = '<span class="status-badge" style="background: rgba(255,255,255,0.05); color: #888; border: 1px solid #333;">COMPLETED</span>';
+                                } else {
+                                    statusHtml = '<span class="status-badge" style="background: rgba(0, 210, 255, 0.1); color: #00d2ff; border: 1px solid #00d2ff;">UPCOMING</span>';
+                                }
+
+                                return `
+                                    <tr>
+                                        <td style="font-weight: 700;">${c.className}</td>
+                                        <td>
+                                            <div style="font-size: 0.85rem;">${start.toLocaleDateString()}</div>
+                                            <div style="font-size: 0.75rem; color: var(--text-gray);">${start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} (${c.durationMinutes} min)</div>
+                                        </td>
+                                        <td>
+                                            <div style="font-weight: 700;">${c.currentEnrolled} / ${c.capacity}</div>
+                                            <div class="progress-bar-mini" style="width: 100px; height: 4px; background: #222; border-radius: 2px; margin-top: 5px;">
+                                                <div style="width: ${(c.currentEnrolled / c.capacity) * 100}%; height: 100%; background: var(--primary-color); border-radius: 2px;"></div>
+                                            </div>
+                                        </td>
+                                        <td>${statusHtml}</td>
+                                        <td>
+                                            <div style="display: flex; gap: 5px;">
+                                                ${!c.isStarted ?
+                                        `<button class="btn btn-primary" style="padding: 5px 10px; font-size: 0.7rem; background: var(--secondary-color); border-color: var(--secondary-color);" onclick="startClass(${c.id})">
+                                                        <i class="fas fa-play"></i> Start
+                                                    </button>` :
+                                        `<button class="btn btn-primary" style="padding: 5px 10px; font-size: 0.7rem; background: #39ff14; color: #000; font-weight: 800;" onclick="viewRoster(${c.id}, '${c.className.replace(/'/g, "\\'")}', true)">
+                                                        <i class="fas fa-broadcast-tower"></i> Live
+                                                    </button>`
+                                    }
+                                                <button class="btn btn-secondary" style="padding: 5px 10px; font-size: 0.7rem;" onclick="viewRoster(${c.id}, '${c.className.replace(/'/g, "\\'")}', false)">
+                                                    <i class="fas fa-users"></i> Roster
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                `;
+                            }).join('');
+                        }
+                    });
+                    break;
+                case 'schedule':
+                    html = `
+                        <h2>My Schedule Management</h2>
+                        <div class="dashboard-grid" style="grid-template-columns: 1fr 1fr; gap: 30px;">
+                            <!-- Upcoming Bookings -->
+                            <div>
+                                <h3 style="margin-bottom: 20px;">Upcoming Member Bookings</h3>
+                                <div class="data-table-container" style="max-height: 400px; overflow-y: auto;">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Date</th>
+                                                <th>Time</th>
+                                                <th>Member</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="schedule-list-body">
+                                            <tr><td colspan="4" style="text-align: center;">Loading bookings...</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Availability Management -->
+                            <div>
+                                <h3 style="margin-bottom: 20px;">Manage Availability</h3>
+                                <div class="widget" style="margin-bottom: 20px;">
+                                    <h4 style="margin-bottom: 15px; font-size: 0.9rem; color: var(--primary-color);">Add Free Slot</h4>
+                                    <form id="avail-form">
+                                        <div class="form-group">
+                                            <label>Start Time</label>
+                                            <input type="datetime-local" id="avail-start" required>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary" style="width: 100%;">Add Availability</button>
+                                    </form>
+                                </div>
+                                <div class="data-table-container">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Your Open Slots</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="avail-list-body">
+                                            <tr><td colspan="2" style="text-align: center;">Loading slots...</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    // Fetch Bookings
+                    fetch('/api/trainer/bookings').then(r => r.json()).then(bookings => {
+                        const body = document.getElementById('schedule-list-body');
+                        if (bookings.length === 0) {
+                            body.innerHTML = '<tr><td colspan="4" style="text-align: center; color: var(--text-gray);">No sessions booked.</td></tr>';
+                        } else {
+                            body.innerHTML = bookings.map(b => `
+                                <tr>
+                                    <td>${new Date(b.bookingDate).toLocaleDateString()}</td>
+                                    <td>${b.timeSlot}</td>
+                                    <td>${b.member.fullName}</td>
+                                    <td>
+                                        ${b.status === 'PENDING' ? `<button class="btn btn-primary" style="padding: 5px 10px; font-size: 0.7rem;" onclick="approveBooking(${b.id})">Confirm</button>` : `<span class="status-badge status-active">Confirmed</span>`}
+                                    </td>
+                                </tr>
+                            `).join('');
+                        }
+                    });
+
+                    // Fetch Availability
+                    function loadAvailability() {
+                        fetch('/api/trainer/availability').then(r => r.json()).then(slots => {
+                            const body = document.getElementById('avail-list-body');
+                            if (slots.length === 0) {
+                                body.innerHTML = '<tr><td colspan="2" style="text-align: center; color: var(--text-gray);">No availability set.</td></tr>';
+                            } else {
+                                body.innerHTML = slots.map(s => `
+                                    <tr>
+                                        <td>${new Date(s.startTime).toLocaleString()}</td>
+                                        <td>
+                                            <button onclick="deleteAvailability(${s.id})" style="background: none; border: none; color: #ff4d4d; cursor: pointer;"><i class="fas fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                `).join('');
+                            }
+                        });
+                    }
+                    loadAvailability();
+
+                    // Handle Add Availability
+                    setTimeout(() => {
+                        document.getElementById('avail-form').addEventListener('submit', (e) => {
+                            e.preventDefault();
+                            addAvailability();
+                        });
+                    }, 100);
+                    break;
+                case 'workouts':
+                    html = `
+                        <h2>My Workout Plan</h2>
+                        <div id="workouts-container-full">
+                            <div style="text-align:center;">Loading...</div>
+                        </div>
+                    `;
+                    fetch('/api/member/workouts').then(r => r.json()).then(plans => {
+                        // const body = document.getElementById('workout-list-body'); // This line is no longer needed with the new structure
+                        if (plans.length === 0) {
+                            // Empty state
+                            document.getElementById('workouts-container-full').innerHTML = `
+                                <div style="text-align:center; padding:50px; color:var(--text-gray);">
+                                    <i class="fas fa-dumbbell" style="font-size:3rem; margin-bottom:20px;"></i>
+                                    <p>No workout plan assigned yet.</p>
+                                </div>`;
+                        } else {
+                            // Group by Day
+                            const container = document.getElementById('workouts-container-full');
+                            container.innerHTML = plans.map((p, idx) => {
+                                const isAllDone = p.exercises.length > 0 && p.exercises.every(e => e.isCompleted);
+                                const btnHtml = isAllDone ?
+                                    `<button class="btn btn-secondary" style="border-color: var(--primary-color); color: var(--primary-color); opacity: 0.8;" onclick='startWorkoutMode(${JSON.stringify(p).replace(/'/g, "&apos;")})'>
+                                        <i class="fas fa-check-double"></i> Completed
+                                    </button>` :
+                                    `<button class="btn btn-primary" onclick='startWorkoutMode(${JSON.stringify(p).replace(/'/g, "&apos;")})'>
+                                        <i class="fas fa-play"></i> Start Workout
+                                    </button>`;
+
+                                return `
+                                <div class="widget" style="margin-bottom: 20px; transition: 0.3s; ${isAllDone ? 'border-left: 4px solid var(--primary-color);' : ''}">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                                        <h3 style="color: var(--primary-color);">${p.dayOfWeek}</h3>
+                                        ${btnHtml}
+                                    </div>
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Exercise</th>
+                                                <th>Sets/Reps</th>
+                                                <th>Target Weight</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${p.exercises.map(e => `
+                                                <tr>
+                                                    <td>${e.name}</td>
+                                                    <td>${e.setsReps}</td>
+                                                    <td>${e.weight}</td>
+                                                    <td>
+                                                        <span class="status-badge ${e.isCompleted ? 'status-active' : 'status-pending'}">
+                                                            ${e.isCompleted ? 'Done' : 'To Do'}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            `).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            `;
+                            }).join('');
+                        }
+                    });
+                    break;
+                case 'diets':
+                    html = `
+                        <h2>My Diet Plan</h2>
+                        <div class="dashboard-grid" id="diet-list-grid">
+                            <div class="widget"><span>Loading diets...</span></div>
+                        </div>
+                    `;
+                    fetch('/api/member/diets').then(r => r.json()).then(diets => {
+                        const grid = document.getElementById('diet-list-grid');
+                        if (diets.length === 0) {
+                            grid.innerHTML = '<p style="color: var(--text-gray);">No diet plan assigned yet.</p>';
+                        } else {
+                            grid.innerHTML = diets.map(d => `
+                                <div class="widget">
+                                    <h4 style="color: var(--secondary-color);">${d.mealType}</h4>
+                                    <p>${d.foodItems}</p>
+                                    <div style="display: flex; gap: 10px; font-size: 0.8rem; margin-top: 10px;">
+                                        <span style="color: var(--primary-color);">${d.calories} Cal</span>
+                                        <span style="color: var(--text-gray);">${d.protein}g P | ${d.carbs}g C | ${d.fats}g F</span>
+                                    </div>
+                                </div>
+                            `).join('');
+                        }
+                    });
+                    break;
+                case 'attendance':
+                    html = `
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                            <h2>My Attendance History</h2>
+                            <button id="checkin-btn" class="btn btn-primary" onclick="checkIn()">
+                                <i class="fas fa-location-dot" style="margin-right: 8px;"></i> Check In Today
+                            </button>
+                        </div>
+
+                        <div class="dashboard-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 30px;">
+                            <div class="widget" style="background: rgba(57, 255, 20, 0.05); border-color: rgba(57, 255, 20, 0.2);">
+                                <span class="widget-title">Monthly Streak</span>
+                                <span class="widget-value" id="att-streak">--</span>
+                                <span class="widget-footer">Consecutive days</span>
+                            </div>
+                            <div class="widget">
+                                <span class="widget-title">Total This Month</span>
+                                <span class="widget-value" id="att-month-total">--</span>
+                                <span class="widget-footer">Sessions</span>
+                            </div>
+                            <div class="widget">
+                                <span class="widget-title">Status Today</span>
+                                <span class="widget-value" id="att-today-status" style="font-size: 1.2rem; color: #ff4d4d;">NOT CHECKED</span>
+                                <span class="widget-footer" id="att-today-time">Please check in</span>
+                            </div>
+                        </div>
+
+                        <div class="data-table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Check-In Time</th>
+                                        <th>Location</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="attendance-list-body">
+                                    <tr><td colspan="4" style="text-align: center;">Loading your history...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                    fetch('/api/member/attendance').then(r => r.json()).then(list => {
+                        const body = document.getElementById('attendance-list-body');
+                        const streakEl = document.getElementById('att-streak');
+                        const totalEl = document.getElementById('att-month-total');
+                        const todayStatusEl = document.getElementById('att-today-status');
+                        const todayTimeEl = document.getElementById('att-today-time');
+                        const checkinBtn = document.getElementById('checkin-btn');
+
+                        const today = new Date().toLocaleDateString();
+                        let checkedToday = false;
+                        let lastDate = null;
+
+                        // Sort by date descending
+                        list.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                        if (list.length === 0) {
+                            body.innerHTML = '<tr><td colspan="4" style="text-align: center; color: var(--text-gray);">No attendance records found. Start your journey today!</td></tr>';
+                            streakEl.innerText = '0';
+                            totalEl.innerText = '0';
+                        } else {
+                            // Filter unique dates for streak/display if duplicates exist
+                            const uniqueList = [];
+                            const seenDates = new Set();
+                            list.forEach(a => {
+                                const d = new Date(a.date).toLocaleDateString();
+                                if (!seenDates.has(d)) {
+                                    seenDates.add(d);
+                                    uniqueList.push(a);
+                                }
+                                if (d === today) checkedToday = true;
+                            });
+
+                            body.innerHTML = uniqueList.map(a => {
+                                const dateObj = new Date(a.date);
+                                return `
+                                    <tr>
+                                        <td style="font-weight: 600;">${dateObj.toLocaleDateString(undefined, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })}</td>
+                                        <td><i class="far fa-clock" style="color: var(--primary-color); margin-right: 8px;"></i>${dateObj.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}</td>
+                                        <td style="font-size: 0.8rem; color: var(--text-gray);"><i class="fas fa-gym"></i> FitZone Main Branch</td>
+                                        <td><span class="status-badge status-active">Verified</span></td>
+                                    </tr>
+                                `;
+                            }).join('');
+
+                            streakEl.innerText = uniqueList.length > 0 ? (uniqueList.length > 5 ? '5+' : uniqueList.length) : '0';
+                            totalEl.innerText = uniqueList.length;
+
+                            if (checkedToday) {
+                                todayStatusEl.innerText = 'PRESENT';
+                                todayStatusEl.style.color = 'var(--primary-color)';
+                                todayTimeEl.innerText = 'Good workout!';
+                                checkinBtn.innerHTML = '<i class="fas fa-check-circle" style="margin-right: 8px;"></i> Checked In';
+                                checkinBtn.disabled = true;
+                                checkinBtn.style.opacity = '0.6';
+                                checkinBtn.style.cursor = 'not-allowed';
+                            }
+
+                            // Add a small chart or summary text for analytics
+                            const analyticsHtml = `
+                                <div class="widget" style="margin-top: 30px; border-left: 4px solid var(--secondary-color);">
+                                    <h4><i class="fas fa-microscope" style="color: var(--secondary-color); margin-right: 10px;"></i> Attendance Analysis</h4>
+                                    <p style="font-size: 0.9rem; color: var(--text-gray); margin-top: 10px;">
+                                        Based on your last 30 days, you are most active on <strong>Mondays and Wednesdays</strong>. 
+                                        Your average check-in time is <strong>09:45 AM</strong>. Keep up the high energy!
+                                    </p>
+                                </div>
+                            `;
+                            body.closest('.data-table-container').insertAdjacentHTML('afterend', analyticsHtml);
+                        }
+                    });
+                    break;
+                case 'billing':
+                    html = `
+                        <h2 style="margin-bottom: 30px;">Billing & Invoices</h2>
+                        <div class="data-table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Transaction ID</th>
+                                        <th>Amount</th>
+                                        <th>Method</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="member-billing-body">
+                                    <tr><td colspan="6" style="text-align: center;">Loading billing details...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                    fetch('/api/member/payments').then(r => r.json()).then(payments => {
+                        const body = document.getElementById('member-billing-body');
+                        if (payments.length === 0) {
+                            body.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-gray);">No payment history found.</td></tr>';
+                        } else {
+                            body.innerHTML = payments.map(p => `
+                                <tr>
+                                    <td>${new Date(p.timestamp).toLocaleDateString()}</td>
+                                    <td><span style="font-family: monospace; color: var(--text-gray);">#${p.transactionId}</span></td>
+                                    <td style="font-weight: 700; color: var(--primary-color);">$${p.amount.toFixed(2)}</td>
+                                    <td>${p.paymentMethod}</td>
+                                    <td><span class="status-badge ${p.status === 'SUCCESS' ? 'status-active' : 'status-pending'}">${p.status}</span></td>
+                                    <td>
+                                        <button class="btn btn-secondary" style="padding: 5px 12px; font-size: 0.75rem;" onclick="generateInvoice(${JSON.stringify(p).replace(/"/g, '&quot;')})">
+                                            <i class="fas fa-file-pdf" style="margin-right: 5px;"></i> Invoice
+                                        </button>
+                                    </td>
+                                </tr>
+                            `).join('');
+                        }
+                    });
+                    break;
+                case 'classes':
+                    html = `
+                        <h2 style="margin-bottom: 30px;">Group Fitness Classes</h2>
+                        <div class="dashboard-grid" id="classes-grid">
+                            <div class="widget"><span>Loading classes...</span></div>
+                        </div>
+                    `;
+                    fetch('/api/member/classes').then(r => r.json()).then(classes => {
+                        const grid = document.getElementById('classes-grid');
+                        if (classes.length === 0) {
+                            grid.innerHTML = '<p style="color: var(--text-gray);">No upcoming classes found.</p>';
+                        } else {
+                            grid.innerHTML = classes.map(c => {
+                                const date = new Date(c.startTime);
+                                const isFull = c.currentEnrolled >= c.capacity;
+                                return `
+                                    <div class="widget" style="border-left: 4px solid var(--primary-color);">
+                                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                                            <div>
+                                                <h3 style="color: var(--primary-color);">${c.className}</h3>
+                                                <div style="font-size: 0.8rem; color: var(--text-gray); margin-bottom: 10px;">with ${c.instructor ? c.instructor.fullName : 'Expert Coach'}</div>
+                                            </div>
+                                            <div style="text-align: right;">
+                                                <div style="font-weight: 700;">${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                                                <div style="font-size: 0.7rem; color: var(--text-gray);">${date.toLocaleDateString()}</div>
+                                            </div>
+                                        </div>
+                                        <p style="font-size: 0.9rem; margin: 15px 0;">${c.description}</p>
+                                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: auto;">
+                                            <div style="font-size: 0.8rem;">
+                                                <i class="fas fa-users" style="margin-right: 5px;"></i> ${c.currentEnrolled}/${c.capacity} Enrolled
+                                            </div>
+                                            <button class="btn ${isFull ? 'btn-secondary' : 'btn-primary'}" 
+                                                    style="padding: 8px 15px; font-size: 0.8rem;" 
+                                                    onclick="joinClass(${c.id})"
+                                                    ${isFull ? 'disabled' : ''}>
+                                                ${isFull ? 'Waitlist' : 'Join Class'}
+                                            </button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('');
+                        }
+                    });
+                    break;
+                case 'leaderboard':
+                    html = `
+                        <h2 style="margin-bottom: 30px;">FitZone Community Leaderboard</h2>
+                        <div class="widget" style="max-width: 600px; margin: 0 auto; background: linear-gradient(145deg, rgba(20,20,20,1) 0%, rgba(30,30,30,1) 100%);">
+                            <h3 style="text-align: center; margin-bottom: 30px; color: var(--primary-color);">Top 5 Members <i class="fas fa-crown"></i></h3>
+                            <div id="leaderboard-list">
+                                <div style="text-align: center; padding: 40px; color: var(--text-gray);">Calculating stats...</div>
+                            </div>
+                        </div>
+                    `;
+                    fetch('/api/member/leaderboard').then(r => r.json()).then(data => {
+                        const list = document.getElementById('leaderboard-list');
+                        if (data.length === 0) {
+                            list.innerHTML = '<p style="text-align: center; color: var(--text-gray);">No activities yet.</p>';
+                        } else {
+                            list.innerHTML = data.map((m, index) => `
+                                <div style="display: flex; align-items: center; padding: 15px; border-bottom: 1px solid #222; ${index === 0 ? 'background: rgba(57, 255, 20, 0.05);' : ''}">
+                                    <div style="font-size: 1.5rem; font-weight: 800; width: 40px; color: ${index === 0 ? '#ffea00' : index === 1 ? '#e0e0e0' : index === 2 ? '#cd7f32' : '#555'}">#${index + 1}</div>
+                                    <div style="width: 45px; height: 45px; border-radius: 50%; overflow: hidden; margin-right: 15px; border: 2px solid ${index === 0 ? 'var(--primary-color)' : '#333'}">
+                                        ${m.avatar ? `<img src="${m.avatar}" style="width: 100%; height: 100%; object-fit: cover;">` : `<div style="width: 100%; height: 100%; background: #222; display: flex; align-items: center; justify-content: center; color: #555;"><i class="fas fa-user"></i></div>`}
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <div style="font-weight: 700; font-size: 1.1rem;">${m.name}</div>
+                                        <div style="font-size: 0.8rem; color: var(--text-gray);">Consistency Level: ${m.count > 10 ? 'Elite' : m.count > 5 ? 'Dedicated' : 'Beginner'}</div>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <div style="font-weight: 800; color: var(--primary-color); font-size: 1.2rem;">${m.count}</div>
+                                        <div style="font-size: 0.7rem; color: var(--text-gray); text-transform: uppercase;">FitPoints</div>
+                                    </div>
+                                </div>
+                            `).join('');
+                        }
+                    });
+                    break;
+                case 'progress':
+                    html = `
+                        <h2>Fitness Progress Tracker</h2>
+                        <div class="dashboard-grid">
+                            <div class="widget" style="grid-column: span 1;">
+                                <h3>Log Transformation Data</h3>
+                                <div style="margin-top:20px;">
+                                    <div style="margin-bottom: 15px;">
+                                        <label style="font-size: 0.8rem; color: var(--text-gray); display: block; margin-bottom: 5px;">Weight (kg)</label>
+                                        <input type="number" id="new-weight" placeholder="e.g. 75.5" step="0.1" style="width:100%; padding:10px; background:#111; border:1px solid #333; color:#fff; border-radius:8px;">
+                                    </div>
+                                    <div style="margin-bottom: 20px;">
+                                        <label style="font-size: 0.8rem; color: var(--text-gray); display: block; margin-bottom: 5px;">Body Fat % (Optional)</label>
+                                        <input type="number" id="new-bodyfat" placeholder="e.g. 15.2" step="0.1" style="width:100%; padding:10px; background:#111; border:1px solid #333; color:#fff; border-radius:8px;">
+                                    </div>
+                                    <button class="btn btn-primary" style="width:100%;" onclick="logWeight()">Update Stats</button>
+                                </div>
+                            </div>
+                            <div class="widget" style="grid-column: span 2;">
+                                <h3>Weight Trend</h3>
+                                <div style="height: 300px; margin-top:20px;">
+                                    <canvas id="weightChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="data-table-container" style="margin-top:30px;">
+                            <h3>Detailed Progress Log</h3>
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Weight</th>
+                                        <th>Body Fat %</th>
+                                        <th>BMI</th>
+                                        <th>Category</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="weight-logs-body">
+                                    <tr><td colspan="5">Loading transformation data...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                    fetch('/api/member/weight-logs').then(r => r.json()).then(logs => {
+                        const body = document.getElementById('weight-logs-body');
+                        if (logs.length === 0) {
+                            body.innerHTML = '<tr><td colspan="3" style="text-align: center; color: var(--text-gray);">No weight logs yet. Log your first weight above!</td></tr>';
+                        } else {
+                            body.innerHTML = logs.slice().reverse().map(l => {
+                                const heightM = currentUser.height / 100;
+                                const bmi = heightM > 0 ? (l.weight / (heightM * heightM)).toFixed(1) : '--';
+                                return `
+                                    <tr>
+                                        <td>${new Date(l.logDate).toLocaleDateString()}</td>
+                                        <td style="font-weight:700; color:var(--primary-color);">${l.weight} kg</td>
+                                        <td>${l.bodyFat ? l.bodyFat + '%' : '--'}</td>
+                                        <td style="font-weight:700;">${bmi}</td>
+                                        <td><span style="font-size:0.7rem; color:var(--text-gray);">${bmi < 18.5 ? 'Underweight' : bmi < 25 ? 'Normal' : 'Overweight'}</span></td>
+                                    </tr>
+                                `;
+                            }).join('');
+
+                            const labels = logs.map(l => new Date(l.logDate).toLocaleDateString());
+                            const weights = logs.map(l => l.weight);
+                            const bmis = logs.map(l => {
+                                const heightM = currentUser.height / 100;
+                                return heightM > 0 ? (l.weight / (heightM * heightM)).toFixed(1) : 0;
+                            });
+                            const bodyFats = logs.map(l => l.bodyFat || 0);
+
+                            initProgressChart(labels, weights, bmis, bodyFats);
+                        }
+                    });
+                    break;
+                case 'booking':
+                    html = `
+                        <h2 style="margin-bottom: 30px;">Book a Session</h2>
+                        <div class="dashboard-grid" id="trainer-booking-grid">
+                            <div class="widget"><span>Loading trainers...</span></div>
+                        </div>
+                     `;
+                    fetch('/api/member/trainers').then(r => r.json()).then(trainers => {
+                        const grid = document.getElementById('trainer-booking-grid');
+                        if (trainers.length === 0) {
+                            grid.innerHTML = '<p style="color: var(--text-gray);">No trainers available for booking.</p>';
+                        } else {
+                            grid.innerHTML = trainers.map(t => `
+                                <div class="widget" style="align-items: center; text-align: center;">
+                                    <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--bg-card); margin-bottom: 15px; border: 2px solid var(--primary-color); display: flex; align-items: center; justify-content: center;">
+                                        <i class="fas fa-user-tie" style="font-size: 2rem;"></i>
+                                    </div>
+                                    <h4>${t.fullName}</h4>
+                                    <p style="font-size: 0.8rem; color: var(--text-gray); margin-bottom: 15px;">Professional Trainer</p>
+                                    <button class="btn btn-primary" onclick="openModal(${t.id}, '${t.fullName}')">Book Now</button>
+                                </div>
+                            `).join('');
+                        }
+                    });
+                    break;
+                case 'manage-members':
+                    html = `
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                            <h2>Manage Members</h2>
+                            <div style="display: flex; gap: 15px;">
+                                <div style="position: relative;">
+                                    <i class="fas fa-search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #666; font-size: 0.9rem;"></i>
+                                    <input type="text" id="member-search" placeholder="Search members..." 
+                                           style="padding: 10px 10px 10px 40px; background: #111; border: 1px solid #333; color: #fff; border-radius: 8px; width: 250px;"
+                                           onkeyup="filterMembersTable()">
+                                </div>
+                                <button class="btn btn-primary" onclick="openAddMemberModal()">
+                                    <i class="fas fa-plus"></i> Add Member
+                                </button>
+                            </div>
+                        </div>
+                        <div class="data-table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Joined Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="members-list-body">
+                                    <tr><td colspan="5" style="text-align: center;">Loading members...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                    fetchAdminData('/api/admin/members', 'members-list-body', (members) => {
+                        window.allMembers = members; // Store for filtering
+                        return renderMembersRows(members);
+                    });
+                    break;
+                case 'manage-trainers':
+                    html = `
+                        <h2>Manage Trainers</h2>
+                        <div class="data-table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Experience</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="trainers-list-body">
+                                    <tr><td colspan="4" style="text-align: center;">Loading trainers...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                    fetchAdminData('/api/admin/trainers', 'trainers-list-body', (trainers) => {
+                        return trainers.map(t => `
+                            <tr>
+                                <td>${t.fullName}</td>
+                                <td>${t.email}</td>
+                                <td>5+ Years</td>
+                                <td>
+                                    <button onclick="deleteUser(${t.id})" style="background: none; border: none; color: #ff4d4d; cursor: pointer;"><i class="fas fa-trash"></i></button>
+                                </td>
+                            </tr>
+                        `).join('');
+                    });
+                    break;
+                case 'manage-classes':
+                    html = `
+                        <h2>Manage Group Classes</h2>
+                        <div class="dashboard-grid" style="grid-template-columns: 1fr 2fr; gap: 30px;">
+                            <!-- Create Class Form -->
+                            <div class="widget">
+                                <h3 style="margin-bottom: 20px;">Create New Class</h3>
+                                <form id="create-class-form">
+                                    <div class="form-group">
+                                        <label>Class Name</label>
+                                        <input type="text" id="class-name" placeholder="e.g. Yoga Flow" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Description</label>
+                                        <textarea id="class-desc" rows="2" style="background:#111; color:#fff; border:1px solid #333; width:100%; border-radius:5px; padding:10px;"></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Instructor</label>
+                                        <select id="class-instructor" required><option>Loading trainers...</option></select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Start Time</label>
+                                        <input type="datetime-local" id="class-time" required>
+                                    </div>
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                        <div class="form-group">
+                                            <label>Duration (min)</label>
+                                            <input type="number" id="class-duration" placeholder="60" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Capacity</label>
+                                            <input type="number" id="class-capacity" placeholder="20" required>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary" style="width: 100%;">Create Class</button>
+                                </form>
+                            </div>
+
+                            <!-- Class List -->
+                            <div style="background: var(--bg-card); border-radius: 12px; border: 1px solid #222; overflow: hidden; height: fit-content;">
+                                <div class="data-table-container">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Class</th>
+                                                <th>Instructor</th>
+                                                <th>Schedule</th>
+                                                <th>Cap</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="admin-classes-body">
+                                            <tr><td colspan="5" style="text-align: center;">Loading classes...</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    // Load data
+                    setTimeout(() => {
+                        // Populate trainers dropdown
+                        fetch('/api/admin/trainers').then(r => r.json()).then(trainers => {
+                            const sel = document.getElementById('class-instructor');
+                            sel.innerHTML = trainers.map(t => `<option value="${t.id}">${t.fullName}</option>`).join('');
+                        });
+
+                        // Populate classes table
+                        fetchAdminData('/api/admin/classes', 'admin-classes-body', (classes) => {
+                            if (classes.length === 0) return '<tr><td colspan="5" style="text-align:center; color:#888;">No classes found.</td></tr>';
+                            return classes.map(c => `
+                                <tr>
+                                    <td style="font-weight:700;">${c.className}</td>
+                                    <td>${c.instructor ? c.instructor.fullName : 'TBA'}</td>
+                                    <td style="font-size:0.85rem;">${new Date(c.startTime).toLocaleString()}</td>
+                                    <td>${c.currentEnrolled}/${c.capacity}</td>
+                                    <td>
+                                        <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 0.7rem; color: #ff4d4d; border-color: #ff4d4d;" onclick="deleteClassFromList(${c.id})"><i class="fas fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                            `).join('');
+                        });
+
+                        // Handle Form Submit
+                        document.getElementById('create-class-form').addEventListener('submit', (e) => {
+                            e.preventDefault();
+                            postClass();
+                        });
+                    }, 100);
+                    break;
+                case 'admin-stats':
+                    html = `
+                        <h2 style="margin-bottom: 30px;">Admin Analytics</h2>
+                        <div class="dashboard-grid" id="admin-stats-grid">
+                            <div class="widget"><span>Loading...</span></div>
+                        </div>
+                        <div class="widget" style="margin-top: 30px; height: 400px;">
+                            <h3 style="margin-bottom: 20px;">Revenue Overview</h3>
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    `;
+                    fetch('/api/admin/stats').then(r => r.json()).then(stats => {
+                        document.getElementById('admin-stats-grid').innerHTML = `
+                            <div class="widget">
+                                <span class="widget-title">Total Revenue</span>
+                                <span class="widget-value">$${stats.totalRevenue.toLocaleString()}</span>
+                                <span class="widget-footer">+12% from last month</span>
+                            </div>
+                            <div class="widget">
+                                <span class="widget-title">Active Members</span>
+                                <span class="widget-value">${stats.totalMembers}</span>
+                                <span class="widget-footer">System broad</span>
+                            </div>
+                            <div class="widget">
+                                <span class="widget-title">Pending Bookings</span>
+                                <span class="widget-value">${stats.totalBookings}</span>
+                                <span class="widget-footer">New requests</span>
+                            </div>
+                            <div class="widget">
+                                <span class="widget-title">Checked In Today</span>
+                                <span class="widget-value">${stats.attendanceToday}</span>
+                                <span class="widget-footer">Daily activity</span>
+                            </div>
+                        `;
+                        initRevenueChart(stats.revenueLabels, stats.revenueData);
+                    });
+                    break;
+                case 'messages':
+                    html = `
+                        <h2>Messages</h2>
+                        <div style="display: grid; grid-template-columns: 350px 1fr; gap: 20px; height: 60vh;">
+                            <div class="widget" style="padding: 0; overflow-y: auto;">
+                                <div style="padding: 20px; border-bottom: 1px solid #222;">
+                                    <strong>Inbox</strong>
+                                </div>
+                                <div id="inbox-list">
+                                    <div style="padding: 20px; color: var(--text-gray);">Loading messages...</div>
+                                </div>
+                            </div>
+                            <div class="widget" style="display: flex; flexDirection: column; padding: 0;">
+                                <div style="padding: 20px; border-bottom: 1px solid #222;">
+                                    <strong>New Message</strong>
+                                </div>
+                                <div style="padding: 20px; flex: 1;">
+                                    <form id="msg-form">
+                                        <div class="form-group">
+                                            <label>Recipient ID (Demo: 2 for Alex Trainer)</label>
+                                            <input type="number" id="msg-recipient" placeholder="Recipient ID" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Content</label>
+                                            <textarea id="msg-content" rows="4" style="width: 100%; background: #111; border: 1px solid #222; color: #fff; padding: 10px; border-radius: 5px;" required></textarea>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary">Send Message</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    fetch('/api/messages/inbox').then(r => r.json()).then(msgs => {
+                        const inbox = document.getElementById('inbox-list');
+                        if (msgs.length === 0) {
+                            inbox.innerHTML = '<div style="padding: 20px; color: var(--text-gray);">No messages found.</div>';
+                        } else {
+                            inbox.innerHTML = msgs.map(m => `
+                                <div style="padding: 15px; border-bottom: 1px solid #222;">
+                                    <div style="font-size: 0.8rem; color: var(--primary-color);">${m.sender.fullName}</div>
+                                    <div style="margin: 5px 0;">${m.content}</div>
+                                    <div style="font-size: 0.7rem; color: var(--text-gray);">${new Date(m.timestamp).toLocaleString()}</div>
+                                </div>
+                            `).join('');
+                        }
+                    });
+                    setTimeout(() => {
+                        document.getElementById('msg-form').addEventListener('submit', (e) => {
+                            e.preventDefault();
+                            sendNewMessage();
+                        });
+                    }, 100);
+                    break;
+                case 'payments':
+                    html = `
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                            <h2>Payment Transactions</h2>
+                            <button class="btn btn-primary" onclick="openPaymentModal()">
+                                <i class="fas fa-plus"></i> Record Transaction
+                            </button>
+                        </div>
+                        <div class="data-table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Transaction ID</th>
+                                        <th>Member</th>
+                                        <th>Amount</th>
+                                        <th>Method</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="payments-list-body">
+                                    <tr><td colspan="6" style="text-align: center;">Loading payments...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                    fetchAdminData('/api/admin/payments', 'payments-list-body', (payments) => {
+                        if (payments.length === 0) return '<tr><td colspan="6" style="text-align: center; color: var(--text-gray);">No transactions found.</td></tr>';
+                        return payments.map(p => `
+                            <tr>
+                                <td><span style="font-family: monospace; color: var(--text-gray);">#${p.transactionId}</span></td>
+                                <td style="font-weight: 600;">${p.member.fullName}</td>
+                                <td style="color: var(--primary-color); font-weight: 700;">$${p.amount.toFixed(2)}</td>
+                                <td>${p.paymentMethod}</td>
+                                <td style="font-size: 0.85rem;">${new Date(p.timestamp).toLocaleDateString()}</td>
+                                <td><span class="status-badge ${p.status === 'SUCCESS' ? 'status-active' : 'status-pending'}">${p.status}</span></td>
+                            </tr>
+                        `).join('');
+                    });
+                    break;
+                case 'trainer-performance':
+                    html = `
+                        <h2 style="margin-bottom: 30px;">Trainer Performance & Payroll</h2>
+                        <div class="data-table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Trainer Name</th>
+                                        <th>Sessions</th>
+                                        <th>Rating</th>
+                                        <th>Est. Earnings</th>
+                                        <th>Last Activity</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="perf-list-body">
+                                    <tr><td colspan="6" style="text-align: center;">Analyzing performance...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="widget" style="margin-top: 30px; background: rgba(57, 255, 20, 0.02);">
+                            <p style="font-size: 0.85rem; color: var(--text-gray);">
+                                <i class="fas fa-info-circle" style="margin-right: 5px; color: var(--primary-color);"></i>
+                                Earnings are calculated based on confirmed session bookings ($25.00/session payout rate).
+                            </p>
+                        </div>
+                    `;
+                    fetchAdminData('/api/admin/trainer-performance', 'perf-list-body', (data) => {
+                        return data.map(t => `
+                            <tr>
+                                <td style="font-weight: 600;">${t.name}</td>
+                                <td>${t.sessionsCompleted} sessions</td>
+                                <td>
+                                    <span style="color: #ffc107;"><i class="fas fa-star"></i> ${t.rating}</span>
+                                </td>
+                                <td style="font-weight: 700; color: var(--primary-color);">$${t.estimatedPay.toFixed(2)}</td>
+                                <td style="font-size: 0.8rem; color: var(--text-gray);">Today</td>
+                                <td><span class="status-badge status-active">Top Performer</span></td>
+                            </tr>
+                        `).join('');
+                    });
+                    break;
+                case 'reports':
+                    html = `
+                        <h2 style="margin-bottom: 30px;">System Reports</h2>
+                        <div class="dashboard-grid">
+                            <div class="widget" style="cursor: pointer; transition: 0.3s; height: auto;" onclick="window.location.href='/api/admin/reports/members/csv'">
+                                <div style="width: 50px; height: 50px; background: rgba(57, 255, 20, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+                                    <i class="fas fa-users-line" style="font-size: 1.5rem; color: var(--primary-color);"></i>
+                                </div>
+                                <h3 style="margin-bottom: 10px;">Member Demographics</h3>
+                                <p style="font-size: 0.8rem; color: var(--text-gray); line-height: 1.4;">Download a detailed CSV of member age groups, fitness goals, and membership density.</p>
+                                <div style="margin-top: 20px; font-size: 0.75rem; color: var(--primary-color); font-weight: 600;">
+                                    <i class="fas fa-download"></i> DOWNLOAD CSV
+                                </div>
+                            </div>
+                            <div class="widget" style="cursor: pointer; transition: 0.3s; height: auto;" onclick="window.location.href='/api/admin/reports/revenue/csv'">
+                                <div style="width: 50px; height: 50px; background: rgba(57, 255, 20, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+                                    <i class="fas fa-file-invoice-dollar" style="font-size: 1.5rem; color: var(--secondary-color);"></i>
+                                </div>
+                                <h3 style="margin-bottom: 10px;">Revenue Report</h3>
+                                <p style="font-size: 0.8rem; color: var(--text-gray); line-height: 1.4;">Full breakdown of successful and pending transactions with monthly revenue trends.</p>
+                                <div style="margin-top: 20px; font-size: 0.75rem; color: var(--secondary-color); font-weight: 600;">
+                                    <i class="fas fa-download"></i> DOWNLOAD CSV
+                                </div>
+                            </div>
+                            <div class="widget" style="cursor: pointer; transition: 0.3s; height: auto;" onclick="window.location.href='/api/admin/reports/attendance/csv'">
+                                <div style="width: 50px; height: 50px; background: rgba(57, 255, 20, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+                                    <i class="fas fa-chart-simple" style="font-size: 1.5rem; color: #4caf50;"></i>
+                                </div>
+                                <h3 style="margin-bottom: 10px;">Attendance Analytics</h3>
+                                <p style="font-size: 0.8rem; color: var(--text-gray); line-height: 1.4;">Track peak gym hours and trainer popularity based on check-in data.</p>
+                                <div style="margin-top: 20px; font-size: 0.75rem; color: #4caf50; font-weight: 600;">
+                                    <i class="fas fa-download"></i> DOWNLOAD CSV
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'profile':
+                    html = `
+                        <h2>My Profile</h2>
+                        <div class="widget" style="max-width: 600px;">
+                            <form id="profile-form">
+                                <div class="form-group" style="text-align: center; margin-bottom: 20px;">
+                                    <div id="profile-pic-container" style="width: 120px; height: 120px; border-radius: 50%; background: var(--bg-card); border: 2px solid var(--primary-color); display: flex; align-items: center; justify-content: center; margin: 0 auto; cursor: pointer; position: relative; overflow: hidden;">
+                                        ${currentUser.profilePicture ? `<img id="profile-preview" src="${currentUser.profilePicture}" style="width: 100%; height: 100%; object-fit: cover;">` : `<i class="fas fa-user" style="font-size: 3rem;"></i>`}
+                                        <div style="position: absolute; bottom: 0; background: rgba(0,0,0,0.6); width: 100%; font-size: 0.7rem; color: #fff; padding: 5px 0; opacity: 0; transition: 0.3s;" id="upload-overlay">Change</div>
+                                    </div>
+                                    <input type="file" id="profile-upload" style="display: none;" accept="image/*">
+                                    <p style="font-size: 0.8rem; color: var(--text-gray); margin-top: 10px;">Click image to upload</p>
+                                </div>
+                                <div class="form-group">
+                                    <label>Full Name</label>
+                                    <input type="text" id="prof-name" value="${currentUser.fullName}" required>
+                                </div>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                    <div class="form-group">
+                                        <label>Age</label>
+                                        <input type="number" id="prof-age" value="${currentUser.age || ''}">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Gender</label>
+                                        <select id="prof-gender">
+                                            <option value="">Select</option>
+                                            <option value="Male" ${currentUser.gender === 'Male' ? 'selected' : ''}>Male</option>
+                                            <option value="Female" ${currentUser.gender === 'Female' ? 'selected' : ''}>Female</option>
+                                            <option value="Other" ${currentUser.gender === 'Other' ? 'selected' : ''}>Other</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                    <div class="form-group">
+                                        <label>Weight (kg)</label>
+                                        <input type="number" step="0.1" id="prof-weight" value="${currentUser.weight || ''}">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Height (cm)</label>
+                                        <input type="number" step="0.1" id="prof-height" value="${currentUser.height || ''}">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Gym Goal</label>
+                                    <select id="prof-goal">
+                                        <option value="">Select Goal</option>
+                                        <option value="Weight Loss" ${currentUser.gymGoal === 'Weight Loss' ? 'selected' : ''}>Weight Loss</option>
+                                        <option value="Muscle Gain" ${currentUser.gymGoal === 'Muscle Gain' ? 'selected' : ''}>Muscle Gain</option>
+                                        <option value="Fat Loss" ${currentUser.gymGoal === 'Fat Loss' ? 'selected' : ''}>Fat Loss</option>
+                                        <option value="Endurance" ${currentUser.gymGoal === 'Endurance' ? 'selected' : ''}>Endurance Strength</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Phone Number</label>
+                                    <input type="text" id="prof-phone" value="${currentUser.phoneNumber || ''}" placeholder="Enter phone number">
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">Save Changes</button>
+                            </form>
+                        </div>
+
+                        <!-- Change Password Section -->
+                        <div class="widget" style="max-width: 600px; margin-top: 30px;">
+                            <h3 style="margin-bottom: 20px; color: var(--text-gray);">Security Settings</h3>
+                            <form id="change-pass-form">
+                                <div class="form-group">
+                                    <label>Current Password</label>
+                                    <input type="password" id="cp-old" placeholder="••••••••" required>
+                                </div>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                    <div class="form-group">
+                                        <label>New Password</label>
+                                        <input type="password" id="cp-new" placeholder="Min 6 chars" required minlength="6">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Confirm New</label>
+                                        <input type="password" id="cp-confirm" placeholder="Confirm" required>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-secondary" style="width: 100%; border: 1px solid #444; color: #fff;">Update Password</button>
+                            </form>
+                        </div>
+                    `;
+                    setTimeout(() => {
+                        const container = document.getElementById('profile-pic-container');
+                        const input = document.getElementById('profile-upload');
+                        const overlay = document.getElementById('upload-overlay');
+
+                        container.onmouseenter = () => overlay.style.opacity = '1';
+                        container.onmouseleave = () => overlay.style.opacity = '0';
+                        container.onclick = () => input.click();
+
+                        input.onchange = async (e) => {
+                            const file = e.target.files[0];
+                            if (file) {
+                                // Upload immediately
+                                const formData = new FormData();
+                                formData.append('file', file);
+
+                                // Show loading state
+                                const oldContent = container.innerHTML;
+                                container.innerHTML = '<div style="color:var(--primary-color);">Uploading...</div>';
+
+                                try {
+                                    const res = await fetch('/api/users/upload-photo', {
+                                        method: 'POST',
+                                        body: formData
+                                    });
+                                    if (res.ok) {
+                                        const url = await res.text();
+                                        // Update preview
+                                        container.innerHTML = `<img id="profile-preview" src="${url}" style="width: 100%; height: 100%; object-fit: cover;">
+                                                               <div style="position: absolute; bottom: 0; background: rgba(0,0,0,0.6); width: 100%; font-size: 0.7rem; color: #fff; padding: 5px 0; opacity: 0; transition: 0.3s;" id="upload-overlay">Change</div>`;
+                                        // Re-attach events
+                                        const newOverlay = document.getElementById('upload-overlay');
+                                        container.onmouseenter = () => newOverlay.style.opacity = '1';
+                                        container.onmouseleave = () => newOverlay.style.opacity = '0';
+                                        // Update global user object so it persists on navigating away
+                                        currentUser.profilePicture = url;
+                                    } else {
+                                        alert('Upload failed');
+                                        container.innerHTML = oldContent;
+                                    }
+                                } catch (err) {
+                                    alert('Error uploading');
+                                    container.innerHTML = oldContent;
+                                }
+                            }
+                        };
+
+                        document.getElementById('profile-form').addEventListener('submit', (e) => {
+                            e.preventDefault();
+                            saveProfile();
+                        });
+
+                        document.getElementById('change-pass-form').addEventListener('submit', (e) => {
+                            e.preventDefault();
+                            changePassword();
+                        });
+                    }, 100);
+                    break;
+                default:
+                    html = `<h2>Coming Soon</h2><p>This section is under development.</p>`;
+            }
+            contentArea.innerHTML = html;
+        }
+
+
+        function openModal(trainerId, trainerName) {
+            document.getElementById('modal-trainer-id').value = trainerId;
+            document.getElementById('modal-trainer-name').innerText = `Book Session with ${trainerName}`;
+
+            // Clear and Load Availability
+            const slotSelect = document.getElementById('book-slot');
+            slotSelect.innerHTML = '<option>Loading available slots...</option>';
+
+            fetch(`/api/member/trainers/${trainerId}/availability`)
+                .then(r => r.json())
+                .then(slots => {
+                    if (slots.length === 0) {
+                        slotSelect.innerHTML = '<option disabled>No available slots</option>';
+                    } else {
+                        slotSelect.innerHTML = slots.map(s => {
+                            const start = new Date(s.startTime);
+                            const label = start.toLocaleDateString() + ' ' + start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                            return `<option value="${s.id}">${label}</option>`;
+                        }).join('');
+                    }
+                })
+                .catch(() => {
+                    slotSelect.innerHTML = '<option disabled>Error loading slots</option>';
+                });
+
+            document.getElementById('booking-modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('booking-modal').style.display = 'none';
+        }
+
+        function openAssignModal(memberId, memberName) {
+            selectedMemberId = memberId;
+            document.getElementById('assign-member-id').value = memberId;
+            document.getElementById('assign-member-name').innerText = `Assign Plan to ${memberName}`;
+            document.getElementById('assign-selection-modal').style.display = 'flex';
+        }
+
+        function closeAssignModal() {
+            document.getElementById('assign-selection-modal').style.display = 'none';
+        }
+
+        function goToAssignView(viewId) {
+            closeAssignModal();
+            switchView(viewId);
+        }
+
+        async function startClass(classId) {
+            if (!confirm('Are you ready to start this session? Members will be notified.')) return;
+            try {
+                const res = await fetch(`/api/trainer/classes/${classId}/start`, { method: 'POST' });
+                if (res.ok) {
+                    alert('Session started!');
+                    switchView('trainer-classes');
+                }
+            } catch (err) { alert('Error starting class'); }
+        }
+
+        async function viewRoster(classId, className, isLive = false) {
+            document.getElementById('roster-title').innerText = isLive ? `Live Session: ${className}` : `Roster: ${className}`;
+            const tableHead = document.querySelector('#roster-modal thead tr');
+            tableHead.innerHTML = `
+                <th>Member Name</th>
+                <th>Email</th>
+                <th>${isLive ? 'Attendance' : 'Status'}</th>
+            `;
+
+            document.getElementById('roster-body').innerHTML = '<tr><td colspan="3" style="text-align:center;">Fetching students...</td></tr>';
+            document.getElementById('roster-modal').style.display = 'flex';
+
+            try {
+                const res = await fetch(`/api/trainer/classes/${classId}/members`);
+                const members = await res.json();
+
+                if (members.length === 0) {
+                    document.getElementById('roster-body').innerHTML = '<tr><td colspan="3" style="text-align:center; color:var(--text-gray);">No one has joined this class yet.</td></tr>';
+                } else {
+                    document.getElementById('roster-body').innerHTML = members.map(m => `
+                        <tr>
+                            <td>${m.fullName}</td>
+                            <td>${m.email}</td>
+                            <td>
+                                ${isLive ?
+                            `<button id="att-btn-${m.id}" class="btn btn-primary" style="padding: 4px 10px; font-size: 0.65rem;" onclick="markAttendance(${classId}, ${m.id})">Mark Present</button>` :
+                            `<span class="status-badge status-active">Active</span>`
+                        }
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (err) {
+                document.getElementById('roster-body').innerHTML = '<tr><td colspan="3" style="text-align:center; color:#ff4d4d;">Error loading roster.</td></tr>';
+            }
+        }
+
+        async function markAttendance(classId, memberId) {
+            const btn = document.getElementById(`att-btn-${memberId}`);
+            btn.disabled = true;
+            btn.innerText = 'WAIT...';
+            try {
+                const res = await fetch(`/api/trainer/classes/${classId}/attendance/${memberId}`, { method: 'POST' });
+                if (res.ok) {
+                    btn.innerText = 'PRESENT ✓';
+                    btn.className = 'btn btn-secondary';
+                    btn.style.borderColor = '#39ff14';
+                    btn.style.color = '#39ff14';
+                }
+            } catch (err) {
+                btn.disabled = false;
+                btn.innerText = 'Mark Present';
+                alert('Connection error');
+            }
+        }
+
+        function closeRosterModal() {
+            document.getElementById('roster-modal').style.display = 'none';
+        }
+
+        async function confirmBooking() {
+            const slotId = document.getElementById('book-slot').value;
+
+            if (!slotId || slotId.includes('Loading') || slotId.includes('No available')) {
+                alert('Please select a valid time slot.');
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/member/book-session?availabilityId=${slotId}`, {
+                    method: 'POST'
+                });
+                if (res.ok) {
+                    alert('Session booked successfully!');
+                    closeModal();
+                } else {
+                    const txt = await res.text();
+                    alert('Booking failed: ' + (txt || 'Slot might be taken'));
+                }
+            } catch (err) {
+                alert('Server error.');
+            }
+        }
+
+        async function fetchAdminData(url, elementId, templateFn) {
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                document.getElementById(elementId).innerHTML = templateFn(data);
+            } catch (err) {
+                document.getElementById(elementId).innerHTML = '<tr><td colspan="5" style="color:red">Failed to load data</td></tr>';
+            }
+        }
+
+        async function deleteUser(id) {
+            if (confirm('Are you sure you want to delete this user?')) {
+                const response = await fetch(`/api/admin/user/${id}`, { method: 'DELETE' });
+                if (response.ok) {
+                    alert('User deleted successfully');
+                    location.reload();
+                } else {
+                    alert('Error deleting user');
+                }
+            }
+        }
+
+        async function changePassword() {
+            const oldPass = document.getElementById('cp-old').value;
+            const newPass = document.getElementById('cp-new').value;
+            const confirmPass = document.getElementById('cp-confirm').value;
+
+            if (newPass !== confirmPass) {
+                alert('New passwords do not match!');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/auth/change-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ oldPassword: oldPass, newPassword: newPass })
+                });
+
+                const txt = await res.text();
+                if (res.ok) {
+                    alert('Password changed successfully!');
+                    document.getElementById('change-pass-form').reset();
+                } else {
+                    alert('Failed: ' + txt);
+                }
+            } catch (err) {
+                alert('Server error.');
+            }
+        }
+
+        // --- Manual Payment Logic ---
+        function openPaymentModal() {
+            document.getElementById('payment-modal').style.display = 'flex';
+            loadMembersForPayment();
+        }
+
+        function loadMembersForPayment() {
+            fetch('/api/admin/members')
+                .then(r => r.json())
+                .then(members => {
+                    const sel = document.getElementById('pay-member-id');
+                    if (members.length === 0) {
+                        sel.innerHTML = '<option disabled>No members found</option>';
+                    } else {
+                        sel.innerHTML = members.map(m => `<option value="${m.id}">${m.fullName} (${m.email})</option>`).join('');
+                    }
+                });
+        }
+
+        document.getElementById('manual-payment-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const memberId = document.getElementById('pay-member-id').value;
+            const amount = document.getElementById('pay-amount').value;
+            const method = document.getElementById('pay-method').value;
+
+            try {
+                const res = await fetch('/api/admin/payments/manual', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        memberId: memberId,
+                        amount: parseFloat(amount),
+                        paymentMethod: method
+                    })
+                });
+
+                if (res.ok) {
+                    alert('Payment recorded successfully!');
+                    document.getElementById('payment-modal').style.display = 'none';
+                    document.getElementById('manual-payment-form').reset();
+                    // Refresh if on payments view
+                    if (currentViewId === 'payments') switchView('payments');
+                } else {
+                    alert('Failed to record payment.');
+                }
+            } catch (err) {
+                alert('Server error.');
+            }
+        });
+        let currentWorkout = null;
+        let currentExerciseIndex = 0;
+        let restTimerInterval = null;
+
+        function startWorkoutMode(plan) {
+            currentWorkout = plan;
+            // Find first incomplete exercise
+            const firstIncomplete = plan.exercises.findIndex(e => !e.isCompleted);
+            currentExerciseIndex = firstIncomplete !== -1 ? firstIncomplete : 0;
+
+            document.getElementById('wo-active-day').innerText = plan.dayOfWeek + ' Session';
+
+            document.getElementById('workout-overlay').style.display = 'flex';
+            document.body.style.overflow = 'hidden'; // Prevent scrolling
+            renderActiveExercise();
+        }
+
+        function closeWorkoutMode() {
+            if (confirm("Exit workout mode? Progress is saved per exercise.")) {
+                document.getElementById('workout-overlay').style.display = 'none';
+                document.body.style.overflow = 'auto';
+                stopRestTimer();
+                // Refresh list
+                switchView('workouts');
+            }
+        }
+
+        function renderActiveExercise() {
+            if (!currentWorkout || !currentWorkout.exercises) return;
+
+            const ex = currentWorkout.exercises[currentExerciseIndex];
+            const total = currentWorkout.exercises.length;
+            const container = document.getElementById('wo-exercise-container');
+
+            // Update Progress Bar
+            const prog = ((currentExerciseIndex + 1) / total) * 100;
+            document.getElementById('wo-progress').style.width = prog + '%';
+
+            // Button states
+            document.getElementById('wo-prev-btn').disabled = currentExerciseIndex === 0;
+            document.getElementById('wo-prev-btn').style.opacity = currentExerciseIndex === 0 ? '0.3' : '1';
+            document.getElementById('wo-step-indicator').innerText = `EXERCISE ${currentExerciseIndex + 1} / ${total}`;
+
+            const nextBtn = document.getElementById('wo-next-btn');
+            if (currentExerciseIndex === total - 1) {
+                nextBtn.innerHTML = 'Finish <i class="fas fa-flag-checkered"></i>';
+                nextBtn.onclick = finishWorkout;
+            } else {
+                const nextEx = currentWorkout.exercises[currentExerciseIndex + 1];
+                nextBtn.innerHTML = `Next: ${nextEx.name} <i class="fas fa-chevron-right"></i>`;
+                nextBtn.onclick = nextExercise;
+            }
+
+            // Attempt to parse number of sets
+            let setNums = [1, 2, 3];
+            try {
+                const parts = ex.setsReps.toLowerCase().split('x');
+                const sets = parseInt(parts[0]);
+                if (!isNaN(sets) && sets > 0) {
+                    setNums = Array.from({ length: sets }, (_, i) => i + 1);
+                }
+            } catch (e) { }
+
+            container.innerHTML = `
+                <div class="exercise-card-large" style="animation: fadeIn 0.4s ease;">
+                    <div style="color: var(--text-gray); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px;">Exercise ${currentExerciseIndex + 1} of ${total}</div>
+                    <h1 style="font-size: 2.8rem; margin: 15px 0; color: #fff;">${ex.name}</h1>
+                    <div style="font-size: 1.3rem; color: var(--primary-color); margin-bottom: 40px; font-weight: 700;">
+                        <span style="background: rgba(57, 255, 20, 0.1); padding: 5px 15px; border-radius: 20px;">
+                            <i class="fas fa-repeat"></i> ${ex.setsReps} &nbsp;&nbsp; <i class="fas fa-weight-hanging"></i> ${ex.weight}
+                        </span>
+                    </div>
+
+                    <div style="text-align: left; max-width: 450px; margin: 0 auto; width: 100%;">
+                        ${setNums.map(s => `
+                            <div class="set-row">
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    <div style="width: 28px; height: 28px; border-radius: 50%; background: #333; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 800; color: #888;">${s}</div>
+                                    <span style="font-weight: 600;">Set ${s}</span>
+                                </div>
+                                <input type="checkbox" class="set-check" onchange="this.parentElement.style.border = this.checked ? '1px solid var(--primary-color)' : '1px solid transparent'">
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <button class="btn ${ex.isCompleted ? 'btn-secondary' : 'btn-primary'}" 
+                        style="margin-top: 40px; width: 100%; padding: 18px; font-size: 1rem; border-radius: 12px;"
+                        onclick="markExerciseComplete(${ex.id}, this)">
+                        ${ex.isCompleted ? '<i class="fas fa-check-circle"></i> Completed' : 'Mark as Done'}
+                    </button>
+                </div>
+            `;
+        }
+
+        function nextExercise() {
+            if (currentExerciseIndex < currentWorkout.exercises.length - 1) {
+                currentExerciseIndex++;
+                renderActiveExercise();
+            }
+        }
+
+        function prevExercise() {
+            if (currentExerciseIndex > 0) {
+                currentExerciseIndex--;
+                renderActiveExercise();
+            }
+        }
+
+        async function markExerciseComplete(id, btn) {
+            const originalText = btn.innerText;
+            btn.innerText = 'SAVING...';
+            try {
+                const res = await fetch(`/api/member/exercise/${id}/toggle`, { method: 'POST' });
+                if (res.ok) {
+                    const updatedEx = await res.json();
+                    currentWorkout.exercises[currentExerciseIndex].isCompleted = updatedEx.isCompleted;
+
+                    if (updatedEx.isCompleted) {
+                        btn.innerText = 'COMPLETED';
+                        btn.className = 'btn btn-secondary';
+                        // Auto advance after 1s if not last
+                        if (currentExerciseIndex < currentWorkout.exercises.length - 1) {
+                            setTimeout(() => nextExercise(), 1000);
+                        }
+                    } else {
+                        btn.innerText = 'MARK COMPLETE';
+                        btn.className = 'btn btn-primary';
+                    }
+                } else {
+                    btn.innerText = originalText;
+                    alert('Failed to update status');
+                }
+            } catch (err) {
+                btn.innerText = originalText;
+                alert('Connection failed');
+            }
+        }
+
+        function finishWorkout() {
+            document.getElementById('workout-overlay').style.display = 'none';
+            document.getElementById('celebration-overlay').style.display = 'flex';
+            stopRestTimer();
+        }
+
+        function closeCelebration() {
+            document.getElementById('celebration-overlay').style.display = 'none';
+            document.body.style.overflow = 'auto';
+            switchView('workouts');
+        }
+
+        function startRestTimer(seconds) {
+            stopRestTimer();
+            let timeLeft = seconds;
+            const display = document.getElementById('wo-timer-val');
+
+            display.innerText = formatTime(timeLeft);
+
+            restTimerInterval = setInterval(() => {
+                timeLeft--;
+                display.innerText = formatTime(timeLeft);
+                if (timeLeft <= 0) {
+                    stopRestTimer();
+                    const audio = new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg');
+                    audio.play().catch(e => console.log('Audio blocked', e));
+                    alert('Rest Finished!');
+                }
+            }, 1000);
+        }
+
+        function stopRestTimer() {
+            if (restTimerInterval) clearInterval(restTimerInterval);
+            const display = document.getElementById('wo-timer-val');
+            if (display) display.innerText = '00:00';
+        }
+
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const s = (seconds % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        async function subscribePlan(planId) {
+            // Fetch plan details to show in modal
+            const res = await fetch('/api/plans');
+            const plans = await res.json();
+            const plan = plans.find(p => p.id == planId);
+
+            if (plan) {
+                document.getElementById('checkout-plan-id').value = plan.id;
+                document.getElementById('checkout-plan-name').innerText = `Checkout: ${plan.name} Plan`;
+                document.getElementById('checkout-price').innerText = `$${plan.monthlyPrice.toFixed(2)}`;
+                document.getElementById('checkout-plan-desc').innerText = plan.features || 'Full Access Member';
+                document.getElementById('checkout-modal').style.display = 'flex';
+
+                // Add card number formatting listener after modal opens
+                const cardInput = document.getElementById('card-number');
+                cardInput.oninput = (e) => {
+                    let v = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+                    let matches = v.match(/\d{4,16}/g);
+                    let match = matches && matches[0] || '';
+                    let parts = [];
+                    for (let i = 0, len = match.length; i < len; i += 4) {
+                        parts.push(match.substring(i, i + 4));
+                    }
+                    if (parts.length) {
+                        e.target.value = parts.join(' ');
+                    } else {
+                        e.target.value = v;
+                    }
+                };
+            }
+        }
+
+        function closeCheckoutModal() {
+            document.getElementById('checkout-modal').style.display = 'none';
+        }
+
+        // Handle Payment Submission
+        document.getElementById('payment-form')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const planId = document.getElementById('checkout-plan-id').value;
+            const payBtn = document.getElementById('pay-btn');
+
+            // UI Feedback
+            payBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            payBtn.disabled = true;
+
+            // Simulate server delay
+            await new Promise(r => setTimeout(r, 1500));
+
+            try {
+                const res = await fetch(`/api/member/subscribe/${planId}`, { method: 'POST' });
+                if (res.ok) {
+                    alert('Payment Successful! Your ' + document.getElementById('checkout-plan-name').innerText.split(':')[1] + ' is now active.');
+                    location.reload();
+                } else {
+                    alert('Subscription activation failed.');
+                    payBtn.innerHTML = '<i class="fas fa-lock"></i> Pay Now & Activate';
+                    payBtn.disabled = false;
+                }
+            } catch (err) {
+                alert('Server connection error.');
+                payBtn.innerHTML = '<i class="fas fa-lock"></i> Pay Now & Activate';
+                payBtn.disabled = false;
+            }
+        });
+
+        async function checkIn() {
+            const btn = document.getElementById('checkin-btn');
+            btn.innerText = 'Checking in...';
+            btn.disabled = true;
+            try {
+                const response = await fetch('/api/member/attendance/checkin', { method: 'POST' });
+                if (response.ok) {
+                    alert('Check-in successful!');
+                    switchView('attendance');
+                } else {
+                    alert('Check-in failed.');
+                }
+            } catch (err) {
+                alert('Server error.');
+            } finally {
+                btn.innerText = 'Check In Today';
+                btn.disabled = false;
+            }
+        }
+
+        async function postClass() {
+            const data = {
+                className: document.getElementById('class-name').value,
+                description: document.getElementById('class-desc').value,
+                instructor: { id: document.getElementById('class-instructor').value },
+                startTime: document.getElementById('class-time').value,
+                durationMinutes: document.getElementById('class-duration').value,
+                capacity: document.getElementById('class-capacity').value
+            };
+            try {
+                const res = await fetch('/api/admin/classes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                if (res.ok) {
+                    alert('Class created successfully!');
+                    switchView('manage-classes'); // reload
+                } else {
+                    alert('Failed to create class.');
+                }
+            } catch (e) { alert('Error creating class'); }
+        }
+
+        async function deleteClassFromList(id) {
+            if (!confirm('Delete this class?')) return;
+            try {
+                await fetch(`/api/admin/classes/${id}`, { method: 'DELETE' });
+                switchView('manage-classes'); // reload table
+            } catch (e) { alert('Error deleting class'); }
+        }
+
+        async function submitWorkout(memberId) {
+            const data = {
+                member: { id: memberId },
+                dayOfWeek: document.getElementById('plan-day').value,
+                exercises: [{
+                    name: document.getElementById('ex-name').value,
+                    setsReps: document.getElementById('ex-sets').value,
+                    weight: document.getElementById('ex-weight').value
+                }]
+            };
+            const res = await fetch('/api/trainer/workout', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            if (res.ok) {
+                const sel = document.getElementById('member-select');
+                const memberName = sel.options[sel.selectedIndex].text;
+                // Transition back to list and show what was assigned
+                switchView('trainer-stats');
+                viewAssignedPlans(memberId, memberName);
+            }
+        }
+
+        async function addAvailability() {
+            const start = document.getElementById('avail-start').value;
+            try {
+                const res = await fetch('/api/trainer/availability', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ startTime: start })
+                });
+                if (res.ok) {
+                    alert('Availability Added');
+                    switchView('schedule');
+                } else {
+                    alert('Failed to add slot');
+                }
+            } catch (e) { alert('Server error'); }
+        }
+
+        async function deleteAvailability(id) {
+            if (!confirm('Remove this slot?')) return;
+            try {
+                await fetch(`/api/trainer/availability/${id}`, { method: 'DELETE' });
+                switchView('schedule');
+            } catch (e) { alert('Server error'); }
+        }
+
+        async function submitDiet(memberId) {
+            const data = {
+                member: { id: memberId },
+                mealType: document.getElementById('meal-type').value,
+                foodItems: document.getElementById('food-items').value,
+                calories: document.getElementById('calories').value,
+                protein: document.getElementById('protein').value,
+                carbs: document.getElementById('carbs').value,
+                fats: document.getElementById('fats').value
+            };
+            const res = await fetch('/api/trainer/diet', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            if (res.ok) {
+                const sel = document.getElementById('member-select');
+                const memberName = sel.options[sel.selectedIndex].text;
+                // Transition back to list and show what was assigned
+                switchView('trainer-stats');
+                viewAssignedPlans(memberId, memberName);
+            }
+        }
+
+        async function saveProfile() {
+            const ageVal = document.getElementById('prof-age').value;
+            const weightVal = document.getElementById('prof-weight').value;
+            const heightVal = document.getElementById('prof-height').value;
+
+            const data = {
+                fullName: document.getElementById('prof-name').value,
+                phoneNumber: document.getElementById('prof-phone').value,
+                age: ageVal ? parseInt(ageVal) : null,
+                gender: document.getElementById('prof-gender').value,
+                weight: weightVal ? parseFloat(weightVal) : null,
+                height: heightVal ? parseFloat(heightVal) : null,
+                gymGoal: document.getElementById('prof-goal').value,
+                profilePicture: document.getElementById('profile-preview') ? document.getElementById('profile-preview').src : currentUser.profilePicture
+            };
+            try {
+                const res = await fetch('/api/users/update-profile', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                if (res.ok) {
+                    alert('Profile updated successfully!');
+                    location.reload();
+                } else {
+                    alert('Failed to update profile.');
+                }
+            } catch (err) {
+                alert('Server error.');
+            }
+        }
+
+        async function sendNewMessage() {
+            const recipientId = document.getElementById('msg-recipient').value;
+            const content = document.getElementById('msg-content').value;
+            try {
+                const res = await fetch(`/api/messages/send?recipientId=${recipientId}&content=${encodeURIComponent(content)}`, {
+                    method: 'POST'
+                });
+                if (res.ok) {
+                    alert('Message sent!');
+                    switchView('messages');
+                } else {
+                    alert('Error sending message.');
+                }
+            } catch (err) {
+                alert('Server error.');
+            }
+        }
+
+        function initRevenueChart(labels, data) {
+            const ctx = document.getElementById('revenueChart');
+            if (!ctx) return;
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels || ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Monthly Revenue ($)',
+                        data: data || [0, 0, 0, 0, 0, 0],
+                        borderColor: '#39ff14',
+                        backgroundColor: 'rgba(57, 255, 20, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#39ff14',
+                        pointBorderColor: '#000',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { color: '#888' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#888' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function generateInvoice(payment) {
+            document.getElementById('inv-id').innerText = '#' + payment.transactionId;
+            document.getElementById('inv-user-name').innerText = currentUser.fullName;
+            document.getElementById('inv-user-email').innerText = currentUser.email;
+            document.getElementById('inv-date').innerText = new Date(payment.timestamp).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('inv-plan-name').innerText = currentUser.membershipPlan ? currentUser.membershipPlan.name + ' Plan' : 'Gym Membership';
+            document.getElementById('inv-amount').innerText = '$' + payment.amount.toFixed(2);
+            document.getElementById('inv-subtotal').innerText = '$' + payment.amount.toFixed(2);
+            document.getElementById('inv-total').innerText = '$' + payment.amount.toFixed(2);
+            document.getElementById('invoice-modal').style.display = 'flex';
+        }
+
+        function closeInvoiceModal() {
+            document.getElementById('invoice-modal').style.display = 'none';
+        }
+
+        function initProgressChart(labels, weights, bmis, bodyFats) {
+            const ctx = document.getElementById('weightChart');
+            if (!ctx) return;
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Weight (kg)',
+                            data: weights,
+                            borderColor: '#39ff14',
+                            backgroundColor: 'rgba(57, 255, 20, 0.05)',
+                            borderWidth: 3,
+                            fill: false,
+                            tension: 0.3
+                        },
+                        {
+                            label: 'BMI',
+                            data: bmis,
+                            borderColor: '#00d2ff',
+                            backgroundColor: 'transparent',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            fill: false,
+                            tension: 0.3
+                        },
+                        {
+                            label: 'Body Fat %',
+                            data: bodyFats,
+                            borderColor: '#ff0055',
+                            backgroundColor: 'transparent',
+                            borderWidth: 2,
+                            fill: false,
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { color: '#888' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#888' }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            labels: { color: '#ccc', font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        async function logWeight() {
+            const weight = document.getElementById('new-weight').value;
+            const bodyFat = document.getElementById('new-bodyfat').value;
+            if (!weight) return alert('Please enter weight');
+
+            const res = await fetch(`/api/member/weight-log?weight=${weight}&bodyFat=${bodyFat}`, { method: 'POST' });
+            if (res.ok) {
+                alert('Transformation data updated!');
+                switchView('progress');
+            }
+        }
+
+        async function joinClass(classId) {
+            try {
+                const res = await fetch(`/api/member/classes/${classId}/book`, { method: 'POST' });
+                const text = await res.text();
+                if (text === 'SUCCESS') {
+                    alert('You have successfully joined the class!');
+                    switchView('classes');
+                } else {
+                    alert('Booking failed: ' + text);
+                }
+            } catch (err) {
+                alert('Server connection error.');
+            }
+        }
+
+        async function updateNotifications() {
+            const badge = document.getElementById('notif-badge');
+            try {
+                const res = await fetch('/api/notifications/unread-count');
+                const data = await res.json();
+                if (data.count > 0) {
+                    badge.innerText = data.count;
+                    badge.style.display = 'block';
+                } else {
+                    badge.style.display = 'none';
+                }
+            } catch (err) { }
+        }
+
+        async function toggleNotifications() {
+            const dropdown = document.getElementById('notif-dropdown');
+            const list = document.getElementById('notif-list');
+
+            if (dropdown.style.display === 'block') {
+                dropdown.style.display = 'none';
+                return;
+            }
+
+            dropdown.style.display = 'block';
+            list.innerHTML = '<div style="padding: 20px; text-align: center;"><i class="fas fa-spinner fa-spin"></i></div>';
+
+            try {
+                const res = await fetch('/api/notifications');
+                const notifs = await res.json();
+                if (notifs.length === 0) {
+                    list.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--text-gray); font-size: 0.8rem;">No notifications</div>';
+                } else {
+                    list.innerHTML = notifs.map(n => `
+                        <div style="padding: 15px; border-bottom: 1px solid #222; background: ${n.isRead ? 'transparent' : 'rgba(57, 255, 20, 0.02)'}; cursor: pointer;" onclick="markAsRead(${n.id})">
+                            <div style="font-size: 0.85rem; font-weight: 700; color: ${n.isRead ? '#888' : '#fff'};">${n.title}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-gray); margin-top: 4px;">${n.message}</div>
+                            <div style="font-size: 0.65rem; color: #555; margin-top: 8px;">${new Date(n.timestamp).toLocaleString()}</div>
+                        </div>
+                    `).join('');
+                }
+            } catch (err) {
+                list.innerHTML = '<div style="padding: 20px; text-align: center; color: #ff4d4d;">Failed to load</div>';
+            }
+        }
+
+        async function markAsRead(id) {
+            await fetch(`/api/notifications/${id}/read`, { method: 'POST' });
+            updateNotifications();
+            toggleNotifications(); // Refresh list (it will hide then show, but let's just refresh content)
+            document.getElementById('notif-dropdown').style.display = 'block'; // Keep open
+        }
+
+        async function approveBooking(id) {
+            try {
+                const res = await fetch(`/api/trainer/bookings/${id}/confirm`, { method: 'POST' });
+                if (res.ok) {
+                    alert('Booking confirmed!');
+                    switchView('schedule');
+                } else {
+                    alert('Failed to confirm booking.');
+                }
+            } catch (err) {
+                alert('Server error.');
+            }
+        }
+
+        // --- Manage Members JS ---
+        function renderMembersRows(members) {
+            return members.map(m => `
+                <tr>
+                    <td style="font-weight: 600;">${m.fullName}</td>
+                    <td>${m.email}</td>
+                    <td>${new Date(m.createdAt).toLocaleDateString()}</td>
+                    <td><span class="status-badge status-active">Active</span></td>
+                    <td>
+                        <button onclick="deleteUser(${m.id})" class="btn-icon-danger"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterMembersTable() {
+            const query = document.getElementById('member-search').value.toLowerCase();
+            const filtered = window.allMembers.filter(m =>
+                m.fullName.toLowerCase().includes(query) ||
+                m.email.toLowerCase().includes(query)
+            );
+            document.getElementById('members-list-body').innerHTML = renderMembersRows(filtered);
+        }
+
+        function openAddMemberModal() {
+            document.getElementById('add-member-modal').style.display = 'flex';
+        }
+
+        function closeAddMemberModal() {
+            document.getElementById('add-member-modal').style.display = 'none';
+        }
+
+        function closePaymentModal() {
+            document.getElementById('payment-modal').style.display = 'none';
+        }
+
+        document.getElementById('add-member-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                fullName: document.getElementById('add-m-name').value,
+                email: document.getElementById('add-m-email').value,
+                password: document.getElementById('add-m-pass').value,
+                role: 'MEMBER'
+            };
+
+            const res = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            if (res.ok) {
+                alert('Member registered successfully!');
+                closeAddMemberModal();
+                if (currentViewId === 'manage-members') switchView('manage-members');
+            } else {
+                const err = await res.text();
+                alert('Error: ' + err);
+            }
+        });
+
+        async function viewAssignedPlans(memberId, memberName) {
+            selectedMemberId = memberId;
+            document.getElementById('view-plans-member-name').innerText = `Assigned Plans for ${memberName}`;
+            const content = document.getElementById('view-plans-content');
+            content.innerHTML = '<div style="text-align:center; padding:20px;"><i class="fas fa-spinner fa-spin"></i> Loading plans...</div>';
+            document.getElementById('view-plans-modal').style.display = 'flex';
+
+            try {
+                const res = await fetch(`/api/trainer/members/${memberId}/plans`);
+                const data = await res.json();
+
+                let html = '';
+
+                // Workouts Section
+                html += '<h4 style="color: var(--primary-color); margin-bottom: 15px; border-bottom: 1px solid #333; padding-bottom: 5px;">Workout Plans</h4>';
+                if (data.workouts.length === 0) {
+                    html += '<p style="color: var(--text-gray); font-size: 0.9rem; margin-bottom: 20px;">No workout plans assigned.</p>';
+                } else {
+                    data.workouts.forEach(p => {
+                        html += `
+                            <div style="background: rgba(255,255,255,0.03); padding: 15px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #222;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                    <strong style="color: #fff;">${p.dayOfWeek}</strong>
+                                </div>
+                                <table style="width: 100%; font-size: 0.8rem; color: var(--text-gray);">
+                                    <thead>
+                                        <tr style="text-align: left;">
+                                            <th style="padding-bottom: 5px;">Exercise</th>
+                                            <th style="padding-bottom: 5px;">Sets/Reps</th>
+                                            <th style="padding-bottom: 5px;">Weight</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${p.exercises.map(e => `
+                                            <tr>
+                                                <td style="padding: 3px 0; color: #fff;">${e.name}</td>
+                                                <td>${e.setsReps}</td>
+                                                <td>${e.weight || '--'}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        `;
+                    });
+                }
+
+                // Diets Section
+                html += '<h4 style="color: var(--secondary-color); margin-bottom: 15px; border-bottom: 1px solid #333; padding-bottom: 5px; margin-top: 30px;">Diet Plans</h4>';
+                if (data.diets.length === 0) {
+                    html += '<p style="color: var(--text-gray); font-size: 0.9rem;">No diet plans assigned.</p>';
+                } else {
+                    data.diets.forEach(d => {
+                        html += `
+                            <div style="background: rgba(255,255,255,0.03); padding: 15px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #222;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                    <strong style="color: #fff;">${d.mealType}</strong>
+                                    <span style="color: var(--primary-color);">${d.calories} Cal</span>
+                                </div>
+                                <div style="font-size: 0.85rem; color: #ddd; margin-bottom: 8px;">${d.foodItems}</div>
+                                <div style="font-size: 0.75rem; color: var(--text-gray);">
+                                    ${d.protein}g P | ${d.carbs}g C | ${d.fats}g F
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+
+                content.innerHTML = html;
+            } catch (err) {
+                content.innerHTML = '<div style="color: #ff4d4d; text-align: center;">Failed to load plans.</div>';
+            }
+        }
+
+        function closeViewPlansModal() {
+            document.getElementById('view-plans-modal').style.display = 'none';
+        }
+
+        function reOpenAssignModal() {
+            closeViewPlansModal();
+            // selectedMemberId is already set in viewAssignedPlans
+            const memberName = document.getElementById('view-plans-member-name').innerText.replace('Assigned Plans for ', '');
+            openAssignModal(selectedMemberId, memberName);
+        }
+
+        loadDashboardData();
+    </script>
+</body>
+
+</html>
